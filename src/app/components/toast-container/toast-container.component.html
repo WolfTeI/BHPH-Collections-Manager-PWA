@@ -1,0 +1,31 @@
+<div class="toast-viewport" aria-live="polite" aria-atomic="true">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div
+      class="toast-item"
+      [class.toast-item--success]="toast.type === 'success'"
+      [class.toast-item--error]="toast.type === 'error'"
+      [class.toast-item--warning]="toast.type === 'warning'"
+      [class.toast-item--info]="toast.type === 'info'"
+      role="alert"
+    >
+      <div class="toast-item__icon" aria-hidden="true">
+        {{ getIcon(toast.type) }}
+      </div>
+      <div class="toast-item__content">
+        @if (toast.title) {
+          <h4 class="toast-item__title">{{ toast.title }}</h4>
+        }
+        <p class="toast-item__message">{{ toast.message }}</p>
+      </div>
+      <button
+        type="button"
+        class="toast-item__close"
+        (click)="onDismiss(toast.id)"
+        aria-label="Cerrar notificación"
+        title="Cerrar"
+      >
+        ✕
+      </button>
+    </div>
+  }
+</div>

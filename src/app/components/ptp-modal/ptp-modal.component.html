@@ -1,0 +1,113 @@
+<div class="modal-backdrop" (click)="close.emit()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <header class="modal-header">
+      <div class="modal-header__title">
+        <span class="header-icon" aria-hidden="true">🤝</span>
+        <div>
+          <h3>{{ i18n.t().modals.ptpModal.title }}</h3>
+          <p class="subtitle">{{ i18n.t().modals.ptpModal.subtitle }}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="btn-close"
+        (click)="close.emit()"
+        [title]="i18n.t().modals.ptpModal.cancel"
+        aria-label="Cerrar modal"
+      >
+        ✕
+      </button>
+    </header>
+
+    <!-- Resumen del Contrato / Deal -->
+    <div class="deal-summary-banner">
+      <div class="deal-summary-item">
+        <span class="deal-summary-label">{{ i18n.t().modals.ptpModal.dealLabel }}</span>
+        <strong class="deal-summary-value">#{{ deal.deal_id }}</strong>
+      </div>
+      <div class="deal-summary-item">
+        <span class="deal-summary-label">{{ i18n.t().modals.ptpModal.clientLabel }}</span>
+        <strong class="deal-summary-value">{{ deal.buyer_name }}</strong>
+      </div>
+      <div class="deal-summary-item">
+        <span class="deal-summary-label">{{ deal.vehicle_desc }}</span>
+        <strong class="deal-summary-value text-amber">Mora: {{ deal.days_past_due }}d (${{ deal.due_amount | number:'1.2-2' }})</strong>
+      </div>
+    </div>
+
+    <!-- Formulario PTP -->
+    <form (ngSubmit)="onSubmit()" class="modal-body">
+      <div class="form-row">
+        <!-- Fecha Límite Comprometida -->
+        <div class="form-group">
+          <label for="ptp-promise-date" class="form-label">
+            {{ i18n.t().modals.ptpModal.promisedDateLabel }}
+          </label>
+          <input
+            id="ptp-promise-date"
+            type="date"
+            class="form-control"
+            [ngModel]="promiseDate()"
+            (ngModelChange)="promiseDate.set($event)"
+            name="promiseDate"
+            required
+          />
+        </div>
+
+        <!-- Monto Comprometido -->
+        <div class="form-group">
+          <label for="ptp-amount" class="form-label">
+            {{ i18n.t().modals.ptpModal.promisedAmountLabel }}
+          </label>
+          <div class="input-with-prefix">
+            <span class="prefix">$</span>
+            <input
+              id="ptp-amount"
+              type="number"
+              step="0.01"
+              min="1"
+              class="form-control"
+              [ngModel]="amount()"
+              (ngModelChange)="amount.set($event)"
+              name="amount"
+              required
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Notas o Acuerdo -->
+      <div class="form-group">
+        <label for="ptp-notes" class="form-label">
+          {{ i18n.t().modals.ptpModal.notesLabel }}
+        </label>
+        <textarea
+          id="ptp-notes"
+          rows="3"
+          class="form-control textarea-control"
+          [ngModel]="note()"
+          (ngModelChange)="note.set($event)"
+          name="note"
+          [placeholder]="i18n.t().modals.ptpModal.notesPlaceholder"
+          required
+        ></textarea>
+      </div>
+
+      <div class="ptp-info-callout">
+        <span class="callout-icon">ℹ️</span>
+        <p>Al guardar esta promesa, el sistema pausará las alertas de cobro automático y los recordatorios diarios para esta cuenta hasta la fecha pactada.</p>
+      </div>
+
+      <!-- Footer con Acciones -->
+      <footer class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="close.emit()">
+          {{ i18n.t().modals.ptpModal.cancel }}
+        </button>
+        <button type="submit" class="btn-submit">
+          {{ i18n.t().modals.ptpModal.submit }}
+        </button>
+      </footer>
+    </form>
+  </div>
+</div>

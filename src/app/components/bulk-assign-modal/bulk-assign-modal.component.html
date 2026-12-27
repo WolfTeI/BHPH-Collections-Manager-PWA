@@ -1,0 +1,172 @@
+<div class="modal-backdrop" (click)="close.emit()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <!-- Cabecera del Modal -->
+    <div class="modal-header">
+      <div class="modal-title-group">
+        <span class="modal-icon">📦</span>
+        <div>
+          <h3>Asignar Cuenta a Paquete Bulk</h3>
+          <p class="modal-subtitle">Cesión de cartera externa con cláusula de recurso (Buy-Back)</p>
+        </div>
+      </div>
+      <button type="button" class="btn-close" (click)="close.emit()" title="Cerrar modal">&times;</button>
+    </div>
+
+    <!-- Cuerpo del Modal -->
+    <div class="modal-body">
+      <!-- Tarjeta informativa del Deal -->
+      <div class="deal-summary-box">
+        <div class="deal-summary-item">
+          <span class="label">Cuenta</span>
+          <strong>#{{ deal.deal_id }} - {{ deal.buyer_name }}</strong>
+        </div>
+        <div class="deal-summary-item">
+          <span class="label">Vehículo</span>
+          <span>{{ deal.vehicle_desc }}</span>
+        </div>
+        <div class="deal-summary-item">
+          <span class="label">Deuda Total Actual</span>
+          <strong class="highlight-val">{{ deal.total_balance | appCurrency }}</strong>
+        </div>
+      </div>
+
+      <!-- Selector de Paquete o Creación de Nuevo -->
+      <div class="form-section">
+        <div class="section-toggle-header">
+          <label class="form-label">Paquete de Cesión (Agencia)</label>
+          <button
+            type="button"
+            class="btn-toggle-new"
+            (click)="isCreatingNew.set(!isCreatingNew())"
+          >
+            {{ isCreatingNew() ? '← Elegir paquete existente' : '+ Crear nuevo paquete' }}
+          </button>
+        </div>
+
+        @if (!isCreatingNew()) {
+          <div class="form-group">
+            <select
+              class="form-select"
+              [ngModel]="selectedPackageId()"
+              (ngModelChange)="selectedPackageId.set($event)"
+            >
+              @for (pkg of store.bulkPackages(); track pkg.id) {
+                <option [ngValue]="pkg.id">
+                  {{ pkg.name }} ({{ pkg.agency_name }}) • {{ pkg.active_deals }} cuentas activas
+                </option>
+              }
+            </select>
+          </div>
+        } @else {
+          <div class="new-package-fields">
+            <div class="form-group">
+              <label class="form-label-sm">Nombre del Lote / Paquete *</label>
+              <input
+                type="text"
+                class="form-input"
+                placeholder="Ej. Lote Noviembre 2026"
+                [ngModel]="newPackageName()"
+                (ngModelChange)="newPackageName.set($event)"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label-sm">Agencia de Cobros Externa *</label>
+              <input
+                type="text"
+                class="form-input"
+                placeholder="Ej. Alpha Debt Collections LLC"
+                [ngModel]="newAgencyName()"
+                (ngModelChange)="newAgencyName.set($event)"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label-sm">Notas del Acuerdo (Opcional)</label>
+              <input
+                type="text"
+                class="form-input"
+                placeholder="Ej. Recurso 10 días mora / 3 cuotas"
+                [ngModel]="newPackageNotes()"
+                (ngModelChange)="newPackageNotes.set($event)"
+              />
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Ajuste Financiero (Porcentaje y Monto de Cobro) -->
+      <div class="form-section">
+        <label class="form-label">Condiciones de Cobro por esta Unidad</label>
+        <div class="financial-inputs-grid">
+          <div class="form-group">
+            <label class="form-label-sm">Porcentaje Pactado (%)</label>
+            <div class="input-with-suffix">
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="100"
+                class="form-input"
+                [ngModel]="agreedPercentage()"
+                (ngModelChange)="onPercentageChange($event)"
+              />
+              <span class="suffix">%</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label-sm">Monto a Cobrar de Contado ($ USD)</label>
+            <div class="input-with-prefix">
+              <span class="prefix">$</span>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                class="form-input font-mono font-bold"
+                [ngModel]="agreedAmount()"
+                (ngModelChange)="onAmountChange($event)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="calculation-notice">
+          ℹ️ La agencia pagará <strong>{{ agreedAmount() | appCurrency }}</strong> de contado por este auto. Si la cuenta cae en mora &gt; 10 días, este mismo importe será el monto a reintegrar.
+        </div>
+      </div>
+
+      <!-- Notas adicionales -->
+      <div class="form-group">
+        <label class="form-label-sm">Observaciones / Referencia Interna</label>
+        <input
+          type="text"
+          class="form-input"
+          placeholder="Ej. Cliente con acuerdo previo cumplido"
+          [ngModel]="assignmentNotes()"
+          (ngModelChange)="assignmentNotes.set($event)"
+        />
+      </div>
+    </div>
+
+    <!-- Pie del Modal -->
+    <div class="modal-footer">
+      <app-button
+        variant="glass"
+        color="slate"
+        size="md"
+        (clicked)="close.emit()"
+      >
+        Cancelar
+      </app-button>
+      <app-button
+        variant="glass"
+        color="indigo"
+        size="md"
+        icon="📦"
+        [disabled]="isSubmitting() || (isCreatingNew() && (!newPackageName().trim() || !newAgencyName().trim()))"
+        (clicked)="onSubmit()"
+      >
+        {{ isSubmitting() ? 'Asignando...' : 'Confirmar Asignación a Bulk' }}
+      </app-button>
+    </div>
+  </div>
+</div>

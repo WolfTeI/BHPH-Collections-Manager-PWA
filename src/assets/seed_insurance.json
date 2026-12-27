@@ -1,0 +1,625 @@
+[
+  {
+    "deal_id": "174",
+    "client": "Fallon Panton",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UHA 000478756",
+    "vin": "1G1ZB5ST9PF249094"
+  },
+  {
+    "deal_id": "180",
+    "client": "Amanda Wise",
+    "insurance_company": "Direct General Insurance Company",
+    "insurance_policy_no": "2030656347",
+    "vin": "CM659406"
+  },
+  {
+    "deal_id": "198",
+    "client": "Shaun Devin Roberts",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAO 000635887",
+    "vin": "2C3CCABGXJH141003"
+  },
+  {
+    "deal_id": "212",
+    "client": "Yancel Rodriguez Gonzalez",
+    "insurance_company": "KEMPER",
+    "insurance_policy_no": "10265602101",
+    "vin": "5XYZUDLB9EG177258"
+  },
+  {
+    "deal_id": "221",
+    "client": "Tavarus Hunt",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAH 000496883",
+    "vin": "5XYZU3LB0DG103011"
+  },
+  {
+    "deal_id": "222",
+    "client": "Anabelle Borja",
+    "insurance_company": "Loyalty Underwriter",
+    "insurance_policy_no": "PTFC0109005-00",
+    "vin": "5J6RE383X9L031495"
+  },
+  {
+    "deal_id": "223",
+    "client": "Geidy Castillo",
+    "insurance_company": "KEMPER",
+    "insurance_policy_no": "10273247801",
+    "vin": "WBXHU7C37J5H44467"
+  },
+  {
+    "deal_id": "226",
+    "client": "Neuris Gonzalez",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAM 001820901",
+    "vin": "1FMTU9GDXHUD94363"
+  },
+  {
+    "deal_id": "229",
+    "client": "Cordeiro Neto Guilherme",
+    "insurance_company": "KEMPER",
+    "insurance_policy_no": "10207054302",
+    "vin": "WBA3A5C54DF357437"
+  },
+  {
+    "deal_id": "258",
+    "client": "Jacquelin Raymonvil",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAH 000490166",
+    "vin": "19XFB2F58DE004684"
+  },
+  {
+    "deal_id": "260",
+    "client": "Alexandre Donizeth De Oliveira",
+    "insurance_company": "PROGRESSIVE AMERICAN INSURANCE CO",
+    "insurance_policy_no": "876202175",
+    "vin": "5UXWZ7C36H0V92240"
+  },
+  {
+    "deal_id": "284",
+    "client": "Gregory Vance Hurt",
+    "insurance_company": "Gieco Marine Insurance Company",
+    "insurance_policy_no": "6143772132",
+    "vin": "WAUACGFF9F1039248"
+  },
+  {
+    "deal_id": "290",
+    "client": "Rolando Dairon Medero Cuevas",
+    "insurance_company": "State Farm",
+    "insurance_policy_no": "3330039-SFP-59",
+    "vin": "5UXKR0C53J0Y02712"
+  },
+  {
+    "deal_id": "295",
+    "client": "Gina Rosa Mclean Munoz",
+    "insurance_company": "KEMPER",
+    "insurance_policy_no": "10258726401",
+    "vin": "1FMCU0GX9GUA17897"
+  },
+  {
+    "deal_id": "300",
+    "client": "Yiliennys Olivera Tito",
+    "insurance_company": "Direct General Insurance Company",
+    "insurance_policy_no": "2037394454",
+    "vin": "KM8SR4HFXGU139677"
+  },
+  {
+    "deal_id": "308",
+    "client": "Christian Izquierdo Carvajal",
+    "insurance_company": "KEMPER",
+    "insurance_policy_no": "10261896601",
+    "vin": "WBA3N3C55FK234359"
+  },
+  {
+    "deal_id": "314",
+    "client": "Tracey Allen Riggins",
+    "insurance_company": "Direct General Insurance Company",
+    "insurance_policy_no": "2037748857",
+    "vin": "WBXHU7C3XH5H33876"
+  },
+  {
+    "deal_id": "319",
+    "client": "Paola Figueroa",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAH 000501958",
+    "vin": "ZFBCFXCT0GP337070"
+  },
+  {
+    "deal_id": "322",
+    "client": "John Charles Hicks",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAH 000502113",
+    "vin": "4T1C11AK1NU664626"
+  },
+  {
+    "deal_id": "333",
+    "client": "PATRICIO CAMARA",
+    "insurance_company": "PROGRESSIVE AMERICAN INSURANCE CO",
+    "insurance_policy_no": "999440930",
+    "vin": "1FATP8UH2P5111353"
+  },
+  {
+    "deal_id": "336",
+    "client": "MARIELA CAMPOS GUERRA",
+    "insurance_company": "PROGRESSIVE AMERICAN INSURANCE CO",
+    "insurance_policy_no": "871158395",
+    "vin": "WBA3X5C59FD559932"
+  },
+  {
+    "deal_id": "337",
+    "client": "HUGUESON BAPTISTE",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAE000285460",
+    "vin": "3VV1B7AX3JM013599"
+  },
+  {
+    "deal_id": "340",
+    "client": "ALICIA ANTANETTE HICKS",
+    "insurance_company": "Bristol West",
+    "insurance_policy_no": "G01 820011400",
+    "vin": "19XFC2F57HE048680"
+  },
+  {
+    "deal_id": "342",
+    "client": "JESSICA LOUISE NUCKOLLS",
+    "insurance_company": "Direct General Insurance Company",
+    "insurance_policy_no": "2034360593",
+    "vin": "WBAVM1C58FV315841"
+  },
+  {
+    "deal_id": "347",
+    "client": "Danny Erick JR Polk",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAH 000505178",
+    "vin": "WBA3B5C50FF960563"
+  },
+  {
+    "deal_id": "351",
+    "client": "VANESA VITALE",
+    "insurance_company": "PROGRESSIVE AMERICAN INSURANCE CO",
+    "insurance_policy_no": "999440930",
+    "vin": "7FARS3H46PE002068"
+  },
+  {
+    "deal_id": "352",
+    "client": "John Charles Hicks",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAH 000502113",
+    "vin": "4T1C11AK1NU664626"
+  },
+  {
+    "deal_id": "355",
+    "client": "Melisa Laura Viera Barrabia",
+    "insurance_company": "Bristol West",
+    "insurance_policy_no": "G01 793605000",
+    "vin": "55SWF4JB1GU131884"
+  },
+  {
+    "deal_id": "363",
+    "client": "Steven Anthony Cooper",
+    "insurance_company": "PROGRESSIVE AMERICAN INSURANCE CO",
+    "insurance_policy_no": "870056613",
+    "vin": "KM8SN4HF7FU095583"
+  },
+  {
+    "deal_id": "366",
+    "client": "Sharon Ann Wynn",
+    "insurance_company": "Loyalty Underwriter",
+    "insurance_policy_no": "PTFC0108004-00",
+    "vin": "WBXHU7C34J5L08804"
+  },
+  {
+    "deal_id": "371",
+    "client": "Maurice Johnson",
+    "insurance_company": "Loyalty Underwriter",
+    "insurance_policy_no": "PTFC0119814-00",
+    "vin": "5J6RE3H39BL026570"
+  },
+  {
+    "deal_id": "379",
+    "client": "julie jeanette clark",
+    "insurance_company": "Root",
+    "insurance_policy_no": "4MZF4Z",
+    "vin": "1FMCU0GD3JUC67259"
+  },
+  {
+    "deal_id": "380",
+    "client": "Beatriz Avila Almaguer",
+    "insurance_company": "Bristol West",
+    "insurance_policy_no": "G01 812529500",
+    "vin": "WBXHU7C30J5H40874"
+  },
+  {
+    "deal_id": "384",
+    "client": "tamara tashay FLAGG",
+    "insurance_company": "esurance",
+    "insurance_policy_no": "PAFL4419436",
+    "vin": "WDDSJ4EB0GN342607"
+  },
+  {
+    "deal_id": "386",
+    "client": "Olga Dircia Contreras",
+    "insurance_company": "Ocean Harbor",
+    "insurance_policy_no": "P0201106634-01",
+    "vin": "1FM5K8BH2GGB59021"
+  },
+  {
+    "deal_id": "389",
+    "client": "Timothy Snow Eckman",
+    "insurance_company": "Direct General Insurance Company",
+    "insurance_policy_no": "2031503827",
+    "vin": "1G1ZB5ST6PF247402"
+  },
+  {
+    "deal_id": "391",
+    "client": "Casey Scott Anderson",
+    "insurance_company": "Bristol West",
+    "insurance_policy_no": "G01 865191800",
+    "vin": "5UXWX9C55G0D81325"
+  },
+  {
+    "deal_id": "394",
+    "client": "Andriguez Barnum",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAO 000686407",
+    "vin": "3VV1B7AXXMM054185"
+  },
+  {
+    "deal_id": "398",
+    "client": "Monique Robinson",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAH 000523542",
+    "vin": "5UXWX9C50G0D78574"
+  },
+  {
+    "deal_id": "407",
+    "client": "Tameeka Latasha Joseph",
+    "insurance_company": "Bristol West",
+    "insurance_policy_no": "G01 834975900",
+    "vin": "WBAVM1C52FV314748"
+  },
+  {
+    "deal_id": "409",
+    "client": "Luis Fernando Corzo Ferro",
+    "insurance_company": "Star",
+    "insurance_policy_no": "FLR-0000490546-06",
+    "vin": "KM8J33A40KU016575"
+  },
+  {
+    "deal_id": "411",
+    "client": "JANEE BAIANA-NICHELLE BRYANT",
+    "insurance_company": "Direct General Insurance Company",
+    "insurance_policy_no": "2037748857",
+    "vin": "1VWSA7A30MC007667"
+  },
+  {
+    "deal_id": "414",
+    "client": "Marcelo Gustavo Fernandez Lopez",
+    "insurance_company": "KEMPER",
+    "insurance_policy_no": "10070277502",
+    "vin": "WAUAUGFF3J1056830"
+  },
+  {
+    "deal_id": "415",
+    "client": "Abdel Garcia Paez",
+    "insurance_company": "KEMPER",
+    "insurance_policy_no": "10262705701",
+    "vin": "55SWF4JB2HU218226"
+  },
+  {
+    "deal_id": "418",
+    "client": "William Flores Robleto",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAO 000683368",
+    "vin": "WBA3A5G55FNS84579"
+  },
+  {
+    "deal_id": "419",
+    "client": "LYRIC MIA NAZARIO",
+    "insurance_company": "Responsive",
+    "insurance_policy_no": "660-125115501-00",
+    "vin": "19XFB2F84FE003139"
+  },
+  {
+    "deal_id": "428",
+    "client": "Ryan Bucayoung Go",
+    "insurance_company": "Loyalty Underwriter",
+    "insurance_policy_no": "PTFC0135091-00",
+    "vin": "1FMCU0F77JUB97048"
+  },
+  {
+    "deal_id": "431",
+    "client": "Debbie Wyly",
+    "insurance_company": "Direct General Insurance Company",
+    "insurance_policy_no": "2035859470",
+    "vin": "55SWF4KB3HU197806"
+  },
+  {
+    "deal_id": "435",
+    "client": "Jeudy Dieunere",
+    "insurance_company": "Ocean Harbor",
+    "insurance_policy_no": "P0201118927-01",
+    "vin": "2HGFC4B88LH302732"
+  },
+  {
+    "deal_id": "436",
+    "client": "Kadaphe Sincer Lawson",
+    "insurance_company": "Ocean Harbor",
+    "insurance_policy_no": "",
+    "vin": "WBA3B5G53FNS14611"
+  },
+  {
+    "deal_id": "437",
+    "client": "Norberto Roque Cruz (Adriana valle)",
+    "insurance_company": "Bristol West",
+    "insurance_policy_no": "G01 753152300",
+    "vin": "3VV1B7AX2LM104270"
+  },
+  {
+    "deal_id": "448",
+    "client": "Eulices HernandezLopez",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAO 000669543",
+    "vin": "JM1GL1VM1J1313299"
+  },
+  {
+    "deal_id": "452",
+    "client": "Elvin Puntiel",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAH 000524886",
+    "vin": "3VV1B7AX2LM058682"
+  },
+  {
+    "deal_id": "454",
+    "client": "Kirsis Castillo",
+    "insurance_company": "PROGRESSIVE AMERICAN INSURANCE CO",
+    "insurance_policy_no": "876168413",
+    "vin": "WBAVL1C58EVY21770"
+  },
+  {
+    "deal_id": "460",
+    "client": "Lakesha Glenn Doctor",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAO 000698093",
+    "vin": "5XYZWDLA8JG503319"
+  },
+  {
+    "deal_id": "466",
+    "client": "Leonard nadir Palma de la hoz",
+    "insurance_company": "KEMPER",
+    "insurance_policy_no": "10271221701",
+    "vin": "5NMS33AD6KH031890"
+  },
+  {
+    "deal_id": "467",
+    "client": "Raul Almaguer",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAO 000699288",
+    "vin": "5NMS23AD1LH144926"
+  },
+  {
+    "deal_id": "472",
+    "client": "PAULA IVETTE VIDALE",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAO 000643509",
+    "vin": "WBA4J3C55JBG91085"
+  },
+  {
+    "deal_id": "473",
+    "client": "Retcheal Laurent",
+    "insurance_company": "Ocean Harbor",
+    "insurance_policy_no": "P0201117351-01",
+    "vin": "3N1CN8EV4ML857497"
+  },
+  {
+    "deal_id": "476",
+    "client": "EMMANUEL SAINT LOUIS",
+    "insurance_company": "Sterling Casualty",
+    "insurance_policy_no": "FLSC001575801",
+    "vin": "3MZBN1W30HM148964"
+  },
+  {
+    "deal_id": "480",
+    "client": "ASHANTI ALIKA MCGOWAN",
+    "insurance_company": "PROGRESSIVE AMERICAN INSURANCE CO",
+    "insurance_policy_no": "8729217506",
+    "vin": "3KPF24AD0NE456947"
+  },
+  {
+    "deal_id": "484",
+    "client": "Donald Brent Sinnett",
+    "insurance_company": "Gieco Marine Insurance Company",
+    "insurance_policy_no": "6185744270",
+    "vin": "3KPF24AD1NE457802"
+  },
+  {
+    "deal_id": "485",
+    "client": "Daphnee Abraham",
+    "insurance_company": "Gieco Marine Insurance Company",
+    "insurance_policy_no": "6260482739",
+    "vin": "KL7CJLSB9MB315770"
+  },
+  {
+    "deal_id": "487",
+    "client": "MARY FRANCES BYRD",
+    "insurance_company": "Direct General Insurance Company",
+    "insurance_policy_no": "2037832856",
+    "vin": "3KPF24AD4NE457762"
+  },
+  {
+    "deal_id": "488",
+    "client": "Atravion Deandre Legrier",
+    "insurance_company": "PROGRESSIVE AMERICAN INSURANCE CO",
+    "insurance_policy_no": "877390138",
+    "vin": "3N1AB7AP8EY274694"
+  },
+  {
+    "deal_id": "491",
+    "client": "Denice Charlice Downing",
+    "insurance_company": "Gieco Marine Insurance Company",
+    "insurance_policy_no": "6266860706",
+    "vin": "3N1CP5CV1NL481998"
+  },
+  {
+    "deal_id": "498",
+    "client": "Domenico Cotrone",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAE 000275977",
+    "vin": "1GCHSBEA5H1165347"
+  },
+  {
+    "deal_id": "499",
+    "client": "ISAIAH DERRICK WILLIAMS",
+    "insurance_company": "Gieco Marine Insurance Company",
+    "insurance_policy_no": "4278182672",
+    "vin": "2C3CCABG2JH301410"
+  },
+  {
+    "deal_id": "504",
+    "client": "Christian Gilberto Bernal Pacheco",
+    "insurance_company": "",
+    "insurance_policy_no": "",
+    "vin": "1C6RR6NT6ES221723"
+  },
+  {
+    "deal_id": "505",
+    "client": "Timia Brianna White",
+    "insurance_company": "PROGRESSIVE AMERICAN INSURANCE CO",
+    "insurance_policy_no": "877338467",
+    "vin": "WDCTG4EB8GJ203498"
+  },
+  {
+    "deal_id": "510",
+    "client": "Alex Yordani Delgado Castillo",
+    "insurance_company": "Direct General Insurance Company",
+    "insurance_policy_no": "2037122140",
+    "vin": "1HGCV1F35LA061060"
+  },
+  {
+    "deal_id": "513",
+    "client": "Kennith Johnson",
+    "insurance_company": "Bristol West",
+    "insurance_policy_no": "G01 905451500",
+    "vin": "WBA8Z9C58HG452735"
+  },
+  {
+    "deal_id": "519",
+    "client": "Robert Edward JR Lukowicz",
+    "insurance_company": "Gieco Marine Insurance Company",
+    "insurance_policy_no": "6006525122",
+    "vin": "2C3CCAAG6EH156766"
+  },
+  {
+    "deal_id": "526",
+    "client": "Jerrard Mujahideen",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAH 000530841",
+    "vin": "1FTMF1C81GFB11767"
+  },
+  {
+    "deal_id": "529",
+    "client": "HUY QUOC NGUYEN",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAE000280654",
+    "vin": "WBA5A5C53FD513250"
+  },
+  {
+    "deal_id": "534",
+    "client": "DAVE RICARDO LEACHMAN",
+    "insurance_company": "Direct General Insurance Company",
+    "insurance_policy_no": "2034057697",
+    "vin": "5XYZT3LB4GG370157"
+  },
+  {
+    "deal_id": "540",
+    "client": "armando reandes Ramirez",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "U000709481",
+    "vin": "KM8J3CA2XHU552487"
+  },
+  {
+    "deal_id": "544",
+    "client": "Kevin Washington Henry",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAH000531896",
+    "vin": "5XXGT4L38LG390450"
+  },
+  {
+    "deal_id": "554",
+    "client": "Oscar Antonio Mendoza Navarro",
+    "insurance_company": "Bristol West",
+    "insurance_policy_no": "G01923232400",
+    "vin": "WBXHU7C30J5L06564"
+  },
+  {
+    "deal_id": "563",
+    "client": "Jessica Caitlin Carroll",
+    "insurance_company": "PROGRESSIVE AMERICAN INSURANCE CO",
+    "insurance_policy_no": "968424886",
+    "vin": "3CZRU5H57GM726139"
+  },
+  {
+    "deal_id": "565",
+    "client": "Jessica Sanchez",
+    "insurance_company": "Direct General Insurance Company",
+    "insurance_policy_no": "2037743441",
+    "vin": "WA1C2AFP1HA097873"
+  },
+  {
+    "deal_id": "568",
+    "client": "Jacob Thompson",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAS00100500",
+    "vin": "1FMCU0F61LUC69758"
+  },
+  {
+    "deal_id": "571",
+    "client": "Artis Lee III Patterson",
+    "insurance_company": "KEMPER",
+    "insurance_policy_no": "10275050301",
+    "vin": "3KPF24D1LE184776"
+  },
+  {
+    "deal_id": "575",
+    "client": "Virgen Zamora",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAO0007122556",
+    "vin": "WMWXU3C52F2347859"
+  },
+  {
+    "deal_id": "572",
+    "client": "Stephanie Paola Fajardo",
+    "insurance_company": "PROGRESSIVE AMERICAN INSURANCE CO",
+    "insurance_policy_no": "880156751",
+    "vin": "KL8CD6SA0LC438037"
+  },
+  {
+    "deal_id": "582",
+    "client": "Franklin III whitehead",
+    "insurance_company": "United Automibile Insurance Company",
+    "insurance_policy_no": "UAH000516531",
+    "vin": "5UXTR7C59KLF37357"
+  },
+  {
+    "deal_id": "584",
+    "client": "Markendy Meilleur",
+    "insurance_company": "Sterling Casualty",
+    "insurance_policy_no": "FLSC001781501",
+    "vin": "WBA3N7C5XFK222358"
+  },
+  {
+    "deal_id": "590",
+    "client": "Marlen Sanvicente",
+    "insurance_company": "Star",
+    "insurance_policy_no": "FLV-0000556002-00",
+    "vin": "5UXWZ7C36H0V92240"
+  },
+  {
+    "deal_id": "593",
+    "client": "DELSYN RIVERO",
+    "insurance_company": "Root",
+    "insurance_policy_no": "N3M276",
+    "vin": "JTDKDTB30D1031884"
+  }
+]

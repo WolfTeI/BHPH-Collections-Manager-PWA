@@ -1,0 +1,187 @@
+<div class="modal-backdrop" (click)="close.emit()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <header class="modal-header">
+      <div class="modal-header__title">
+        <span class="header-icon" aria-hidden="true">✏️</span>
+        <div>
+          <h3>{{ i18n.t().modals.editDealModal.title }}</h3>
+          <p class="subtitle">{{ i18n.t().modals.editDealModal.subtitle }}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="btn-close"
+        (click)="close.emit()"
+        [title]="i18n.t().modals.editDealModal.cancel"
+        aria-label="Cerrar modal"
+      >
+        ✕
+      </button>
+    </header>
+
+    <!-- Resumen del Contrato / Deal -->
+    <div class="deal-summary-banner">
+      <div class="deal-summary-item">
+        <span class="deal-summary-label">Deal ID:</span>
+        <strong class="deal-summary-value text-indigo">#{{ deal.deal_id }}</strong>
+      </div>
+      <div class="deal-summary-item">
+        <span class="deal-summary-label">Vehículo Actual:</span>
+        <strong class="deal-summary-value">{{ deal.vehicle_desc }}</strong>
+      </div>
+      <div class="deal-summary-item">
+        <span class="deal-summary-label">Estado:</span>
+        <strong class="deal-summary-value text-amber">{{ deal.status }} ({{ deal.days_past_due }}d mora)</strong>
+      </div>
+    </div>
+
+    <!-- Formulario de Edición -->
+    <form (ngSubmit)="onSubmit()" class="modal-body">
+      <!-- Nombre del Titular -->
+      <div class="form-group">
+        <label for="edit-buyer-name" class="form-label">
+          {{ i18n.t().modals.editDealModal.buyerNameLabel }}
+        </label>
+        <input
+          id="edit-buyer-name"
+          type="text"
+          class="form-control"
+          [ngModel]="buyerName()"
+          (ngModelChange)="buyerName.set($event)"
+          name="buyerName"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <!-- Teléfono de Contacto -->
+        <div class="form-group">
+          <label for="edit-phone" class="form-label">
+            {{ i18n.t().modals.editDealModal.phoneLabel }}
+          </label>
+          <input
+            id="edit-phone"
+            type="text"
+            class="form-control"
+            [placeholder]="i18n.t().modals.editDealModal.phonePlaceholder"
+            [ngModel]="phone()"
+            (ngModelChange)="phone.set($event)"
+            name="phone"
+          />
+        </div>
+
+        <!-- Correo Electrónico -->
+        <div class="form-group">
+          <label for="edit-email" class="form-label">
+            {{ i18n.t().modals.editDealModal.emailLabel }}
+          </label>
+          <input
+            id="edit-email"
+            type="email"
+            class="form-control"
+            [placeholder]="i18n.t().modals.editDealModal.emailPlaceholder"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            name="email"
+          />
+        </div>
+      </div>
+
+      <!-- Vehículo -->
+      <div class="form-group">
+        <label for="edit-vehicle-desc" class="form-label">
+          {{ i18n.t().modals.editDealModal.vehicleDescLabel }}
+        </label>
+        <input
+          id="edit-vehicle-desc"
+          type="text"
+          class="form-control"
+          [ngModel]="vehicleDesc()"
+          (ngModelChange)="vehicleDesc.set($event)"
+          name="vehicleDesc"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <!-- Stock # -->
+        <div class="form-group">
+          <label for="edit-stock-no" class="form-label">
+            {{ i18n.t().modals.editDealModal.stockNoLabel }}
+          </label>
+          <input
+            id="edit-stock-no"
+            type="text"
+            class="form-control font-mono"
+            [ngModel]="stockNo()"
+            (ngModelChange)="stockNo.set($event)"
+            name="stockNo"
+          />
+        </div>
+
+        <!-- VIN -->
+        <div class="form-group">
+          <label for="edit-vin" class="form-label">
+            {{ i18n.t().modals.editDealModal.vinLabel }}
+          </label>
+          <input
+            id="edit-vin"
+            type="text"
+            class="form-control font-mono"
+            [ngModel]="vin()"
+            (ngModelChange)="vin.set($event)"
+            name="vin"
+          />
+        </div>
+      </div>
+
+      <!-- Frecuencia de Pago Pactada -->
+      <div class="form-group">
+        <label for="edit-cadence" class="form-label">
+          📅 Frecuencia de Cobro Pactada
+        </label>
+        <select
+          id="edit-cadence"
+          class="form-control"
+          [ngModel]="paymentFrequency()"
+          (ngModelChange)="paymentFrequency.set($event)"
+          name="paymentFrequency"
+        >
+          <option value="BIWEEKLY">Quincenal / Bi-weekly (Cada 14 días)</option>
+          <option value="WEEKLY">Semanal / Weekly (Cada 7 días)</option>
+          <option value="MONTHLY">Mensual / Monthly (Día fijo de mes)</option>
+        </select>
+      </div>
+
+      <!-- Enlace del Grupo de WhatsApp -->
+      <div class="form-group">
+        <label for="edit-whatsapp-group" class="form-label">
+          👥 Enlace del Grupo de WhatsApp (Opcional)
+        </label>
+        <input
+          id="edit-whatsapp-group"
+          type="url"
+          class="form-control"
+          placeholder="https://chat.whatsapp.com/..."
+          [ngModel]="whatsappGroupUrl()"
+          (ngModelChange)="whatsappGroupUrl.set($event)"
+          name="whatsappGroupUrl"
+        />
+        <small class="form-hint" style="color: #94a3b8; font-size: 0.8rem; margin-top: 4px; display: block;">
+          Pegá acá el enlace de invitación al grupo del cliente para que los botones de WhatsApp abran directamente el grupo.
+        </small>
+      </div>
+
+      <!-- Footer / Acciones -->
+      <footer class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="close.emit()">
+          {{ i18n.t().modals.editDealModal.cancel }}
+        </button>
+        <button type="submit" class="btn-primary">
+          💾 {{ i18n.t().modals.editDealModal.save }}
+        </button>
+      </footer>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,148 @@
+@use '@angular/material' as mat;
+
+// Definición de Tema Material 3 (Modo Claro)
+html {
+  height: 100%;
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$azure-palette,
+      tertiary: mat.$cyan-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+// Variables personalizadas y tokens de diseño financiero (Modo Claro)
+:root {
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  
+  // Modo Claro (Light Mode)
+  --app-bg: var(--mat-sys-background, #f8fafc);
+  --app-card-bg: var(--mat-sys-surface, #ffffff);
+  --app-surface: var(--mat-sys-surface, #ffffff);
+  --app-surface-secondary: var(--mat-sys-surface-container, #f1f5f9);
+  --app-surface-tertiary: var(--mat-sys-surface-container-high, #e2e8f0);
+  
+  // Textos con tokens on-surface y on-background de Material
+  --app-text-primary: var(--mat-sys-on-surface, #0f172a);
+  --app-text-secondary: var(--mat-sys-on-surface-variant, #334155);
+  --app-text-muted: var(--mat-sys-outline, #64748b);
+  --app-border: var(--mat-sys-outline-variant, #e2e8f0);
+  --app-border-hover: var(--mat-sys-outline, #cbd5e1);
+
+  // Semáforos de Cobranzas y Estados
+  --status-up-to-date: #10b981;
+  --status-up-to-date-bg: rgba(16, 185, 129, 0.12);
+  --status-notice-1: #f59e0b;
+  --status-notice-1-bg: rgba(245, 158, 11, 0.12);
+  --status-notice-2: #f97316;
+  --status-notice-2-bg: rgba(249, 115, 22, 0.12);
+  --status-notice-3: #ef4444;
+  --status-notice-3-bg: rgba(239, 68, 68, 0.12);
+  --status-post-third: #db2777;
+  --status-post-third-bg: rgba(219, 39, 119, 0.12);
+  --status-final-notice: #881337;
+  --status-final-notice-bg: rgba(136, 19, 55, 0.15);
+  --status-urgent-repo: #881337;
+  --status-urgent-repo-bg: rgba(136, 19, 55, 0.15);
+  --status-zelle: #6366f1;
+
+  // Alias de compatibilidad semántica
+  --bg-card: var(--mat-sys-surface, #ffffff);
+  --border-color: var(--mat-sys-outline-variant, #e2e8f0);
+  --text-main: var(--mat-sys-on-surface, #0f172a);
+  --text-secondary: var(--mat-sys-on-surface-variant, #334155);
+  --text-muted: var(--mat-sys-outline, #64748b);
+  --bg-input: var(--mat-sys-surface-container, #f1f5f9);
+  --app-surface-panel: var(--mat-sys-surface, #ffffff);
+  --app-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --app-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+}
+
+// Modo Oscuro (Dark Theme)
+body.dark-theme,
+html.dark-theme {
+  color-scheme: dark;
+  @include mat.theme((
+    color: (
+      theme-type: dark,
+      primary: mat.$azure-palette,
+      tertiary: mat.$cyan-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+  
+  --app-bg: var(--mat-sys-background, #0b0f19);
+  --app-card-bg: var(--mat-sys-surface, #131b2e);
+  --app-surface: var(--mat-sys-surface, #1e293b);
+  --app-surface-secondary: var(--mat-sys-surface-container, #1e293b);
+  --app-surface-tertiary: var(--mat-sys-surface-container-high, #334155);
+
+  // Textos con tokens on-surface y on-background de Material (Modo Oscuro)
+  --app-text-primary: var(--mat-sys-on-surface, #f8fafc);
+  --app-text-secondary: var(--mat-sys-on-surface-variant, #cbd5e1);
+  --app-text-muted: var(--mat-sys-outline, #94a3b8);
+  --app-border: var(--mat-sys-outline-variant, #1e293b);
+  --app-border-hover: var(--mat-sys-outline, #334155);
+
+  --status-up-to-date: #34d399;
+  --status-up-to-date-bg: rgba(52, 211, 153, 0.18);
+  --status-notice-1: #fbbf24;
+  --status-notice-1-bg: rgba(251, 191, 36, 0.18);
+  --status-notice-2: #fb923c;
+  --status-notice-2-bg: rgba(251, 146, 60, 0.18);
+  --status-notice-3: #f87171;
+  --status-notice-3-bg: rgba(248, 113, 113, 0.18);
+  --status-post-third: #f472b6;
+  --status-post-third-bg: rgba(244, 114, 182, 0.18);
+  --status-final-notice: #f43f5e;
+  --status-final-notice-bg: rgba(244, 63, 94, 0.24);
+  --status-urgent-repo: #f43f5e;
+  --status-urgent-repo-bg: rgba(244, 63, 94, 0.22);
+  --status-zelle: #818cf8;
+  --status-zelle-bg: rgba(129, 140, 248, 0.2);
+
+  // Alias de compatibilidad semántica
+  --bg-card: var(--mat-sys-surface, #131b2e);
+  --border-color: var(--mat-sys-outline-variant, #1e293b);
+  --text-main: var(--mat-sys-on-surface, #f8fafc);
+  --text-secondary: var(--mat-sys-on-surface-variant, #cbd5e1);
+  --text-muted: var(--mat-sys-outline, #94a3b8);
+  --bg-input: var(--mat-sys-surface-container, #1e293b);
+  --app-surface-panel: var(--mat-sys-surface, #131b2e);
+  --app-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --app-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+
+  background-color: var(--app-bg);
+  color: var(--app-text-primary);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--app-bg);
+  color: var(--app-text-primary);
+  font-family: var(--font-family);
+  height: 100vh;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+// Scrollbars personalizados
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--app-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--app-surface-tertiary);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--app-text-muted);
+}

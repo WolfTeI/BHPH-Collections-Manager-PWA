@@ -1,0 +1,93 @@
+@if (receipt) {
+  <div class="modal-backdrop" (click)="close.emit()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2 class="modal-title">{{ i18n.currentLang() === 'es' ? 'Vista Previa de Recibo Oficial' : 'Official Payment Receipt Preview' }}</h2>
+        <button type="button" class="btn-close" (click)="close.emit()">×</button>
+      </div>
+
+      <!-- Documento imprimible del recibo (100% en inglés para uso oficial con clientes en EE.UU.) -->
+      <div class="receipt-paper" id="printable-receipt">
+        <div class="receipt-paper__header">
+          <div class="receipt-paper__dealer">
+            <h3>{{ receipt.dealership_name }}</h3>
+            <p>{{ receipt.dealership_address }}</p>
+            <p>Phone: {{ receipt.dealership_phone }}</p>
+          </div>
+          <div class="receipt-paper__meta">
+            <div class="receipt-badge">OFFICIAL RECEIPT</div>
+            <p class="receipt-num"><strong>Receipt #:</strong> {{ receipt.receipt_number }}</p>
+            <p><strong>Date:</strong> {{ receipt.receipt_date }}</p>
+          </div>
+        </div>
+
+        <hr class="receipt-divider" />
+
+        <div class="receipt-grid">
+          <div class="receipt-field">
+            <span class="label">CUSTOMER NAME</span>
+            <span class="value">{{ receipt.customer_name }}</span>
+          </div>
+          <div class="receipt-field">
+            <span class="label">ACCOUNT / DEAL #</span>
+            <span class="value">#{{ receipt.deal_id }}</span>
+          </div>
+          <div class="receipt-field">
+            <span class="label">VEHICLE</span>
+            <span class="value">{{ receipt.vehicle_info }}</span>
+          </div>
+          <div class="receipt-field">
+            <span class="label">VIN</span>
+            <span class="value">{{ receipt.vin }}</span>
+          </div>
+        </div>
+
+        <div class="receipt-payment-box">
+          <div class="receipt-amount-row">
+            <span>Amount Paid:</span>
+            <span class="amount-val">${{ receipt.amount_paid | number:'1.2-2' }}</span>
+          </div>
+          <div class="receipt-detail-row">
+            <span>Payment Method:</span>
+            <span>{{ receipt.payment_method }}</span>
+          </div>
+          <div class="receipt-detail-row">
+            <span>Reference:</span>
+            <span>{{ receipt.reference_code }}</span>
+          </div>
+        </div>
+
+        <div class="receipt-summary">
+          <div class="summary-row">
+            <span>Next Payment Due Date:</span>
+            <strong>{{ receipt.next_payment_due_date }}</strong>
+          </div>
+        </div>
+
+        <div class="receipt-status-banner">
+          {{ receipt.status_message }}
+        </div>
+
+        <div class="receipt-footer">
+          <p>Thank you for your business. Please keep this receipt for your records.</p>
+          <div class="signature-line">
+            <div class="line"></div>
+            <span>Authorized Representative Signature</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="close.emit()">
+          {{ i18n.currentLang() === 'es' ? 'Cerrar' : 'Close' }}
+        </button>
+        <button type="button" class="btn-primary" (click)="downloadPdf()">
+          📥 {{ i18n.currentLang() === 'es' ? 'Recibo' : 'Receipt' }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="printReceipt()">
+          🖨️ {{ i18n.currentLang() === 'es' ? 'Imprimir' : 'Print' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

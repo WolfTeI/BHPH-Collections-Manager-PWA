@@ -1,0 +1,117 @@
+<div class="modal-backdrop" (click)="close.emit()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <div class="modal-title-wrap">
+        <h2>🛡️ {{ i18n.t().deals.insuranceCardTitle }}</h2>
+        <p class="modal-subtitle">
+          {{ deal.buyer_name }} — Deal #{{ deal.deal_id }} ({{ deal.vehicle_desc }})
+        </p>
+      </div>
+      <button type="button" class="btn-close" (click)="close.emit()" title="Cerrar">✕</button>
+    </header>
+
+    <div class="modal-body">
+      <!-- Banner informativo / Acción rápida de aviso -->
+      <div class="quick-notice-box">
+        <div class="quick-notice-header">
+          <span class="warning-icon">⚠️</span>
+          <div>
+            <strong>{{ i18n.currentLang() === 'es' ? 'Aviso Oficial de Intimación de Seguro (24 Horas)' : 'Official 24-Hour Insurance Cancellation Notice' }}</strong>
+            <p class="notice-desc">
+              {{ i18n.currentLang() === 'es' 
+                ? 'Envía el mensaje oficial de la marca intimando al cliente a reactivar el seguro dentro de las 24 horas para evitar incumplimiento contractual.' 
+                : 'Send the official brand template demanding reinstatement within 24 hours per contract terms.' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="quick-notice-actions">
+          <button type="button" class="btn-action-whatsapp" (click)="onSendWhatsAppNotice()">
+            💬 {{ i18n.currentLang() === 'es' ? 'Enviar WhatsApp Directo' : 'Send via WhatsApp' }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="onCopyCanceledNotice()">
+            {{ store.copiedId() === ('ins_' + deal.deal_id) ? (i18n.currentLang() === 'es' ? '¡Copiado!' : 'Copied!') : (i18n.currentLang() === 'es' ? '📋 Copiar Mensaje' : '📋 Copy Text') }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulario de Datos del Seguro -->
+      <form (ngSubmit)="onSubmit()" class="insurance-form" id="insuranceForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="companyInput">
+              {{ i18n.t().deals.insuranceCompany }}
+            </label>
+            <input
+              id="companyInput"
+              type="text"
+              class="form-input"
+              placeholder="Ej: Kemper, Progressive, Direct General..."
+              [ngModel]="company()"
+              (ngModelChange)="company.set($event)"
+              name="company"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="policyInput">
+              {{ i18n.t().deals.insurancePolicy }}
+            </label>
+            <input
+              id="policyInput"
+              type="text"
+              class="form-input"
+              placeholder="Ej: UAO 000669543, 2037394454..."
+              [ngModel]="policyNo()"
+              (ngModelChange)="policyNo.set($event)"
+              name="policyNo"
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dueDateInput">
+              {{ i18n.t().deals.insuranceDueDate }}
+            </label>
+            <input
+              id="dueDateInput"
+              type="date"
+              class="form-input"
+              [ngModel]="dueDate()"
+              (ngModelChange)="dueDate.set($event)"
+              name="dueDate"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="statusInput">
+              {{ i18n.t().deals.insuranceStatus }}
+            </label>
+            <select
+              id="statusInput"
+              class="form-input"
+              [ngModel]="status()"
+              (ngModelChange)="status.set($event)"
+              name="status"
+            >
+              <option value="Active">🟢 Activo / Vigente (Active)</option>
+              <option value="DueSoon">🟡 Próximo a Vencer (Due Soon)</option>
+              <option value="Expired">🔴 Vencido / Sin Pago (Expired)</option>
+              <option value="Canceled">⚠️ Cancelado / Intimado 24h (Canceled)</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="btn-secondary" (click)="close.emit()">
+        {{ i18n.currentLang() === 'es' ? 'Cancelar' : 'Cancel' }}
+      </button>
+      <button type="submit" form="insuranceForm" class="btn-primary" [disabled]="store.isLoading()">
+        💾 {{ i18n.currentLang() === 'es' ? 'Guardar Cambios de Póliza' : 'Save Policy Changes' }}
+      </button>
+    </footer>
+  </div>
+</div>

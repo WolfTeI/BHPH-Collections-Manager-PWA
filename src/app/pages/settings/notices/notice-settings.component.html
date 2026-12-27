@@ -1,0 +1,118 @@
+<div class="notice-settings">
+  <header class="notice-settings__header card-panel">
+    <div>
+      <h2>⚙️ Configuración de Notices</h2>
+      <p>
+        Definí a partir de qué día de mora se emite cada notice y editá el texto que se envía al cliente.
+        Los cambios se aplican a Dashboard, Cuentas y Recordatorios.
+      </p>
+    </div>
+    <div class="notice-settings__actions">
+      <app-button size="sm" variant="glass" color="slate" (clicked)="restoreDefaults()" [disabled]="isSaving()">
+        Restaurar valores por defecto
+      </app-button>
+      <app-button size="sm" variant="glass" color="amber" (clicked)="reload()" [disabled]="isSaving() || !isDirty()">
+        Descartar cambios
+      </app-button>
+      <app-button size="sm" variant="solid" color="emerald" (clicked)="save()" [disabled]="isSaving() || !isDirty() || !!daysError()">
+        {{ isSaving() ? 'Guardando…' : '💾 Guardar cambios' }}
+      </app-button>
+    </div>
+  </header>
+
+  @if (draft(); as d) {
+    @if (daysError(); as err) {
+      <div class="notice-settings__alert" role="alert">⚠️ {{ err }}</div>
+    }
+
+    <section class="card-panel notice-settings__grace">
+      <h3 class="notice-settings__title">Días de gracia por reputación</h3>
+      <p class="notice-settings__hint">
+        Se descuentan de la mora real antes de calcular el notice. Con <strong>0</strong> se cuentan días corridos desde el vencimiento.
+      </p>
+      <div class="notice-settings__grace-grid">
+        <label class="field">
+          <span class="field__label">Tier A (excelente)</span>
+          <input class="field__input" type="number" min="0" max="30" [value]="d.grace_tier_a" (input)="setNumber('grace_tier_a', $event)" />
+        </label>
+        <label class="field">
+          <span class="field__label">Tier B (bueno)</span>
+          <input class="field__input" type="number" min="0" max="30" [value]="d.grace_tier_b" (input)="setNumber('grace_tier_b', $event)" />
+        </label>
+        <label class="field">
+          <span class="field__label">Tier C (riesgo)</span>
+          <input class="field__input" type="number" min="0" max="30" [value]="d.grace_tier_c" (input)="setNumber('grace_tier_c', $event)" />
+        </label>
+      </div>
+    </section>
+
+    <section class="card-panel notice-settings__placeholders">
+      <h3 class="notice-settings__title">Marcadores disponibles</h3>
+      <p class="notice-settings__hint">
+        Escribilos en el texto con llaves dobles (ej. <code>{{ '{{customer_name}}' }}</code>) o tocá un chip dentro de cada notice para insertarlo.
+      </p>
+      <ul class="notice-settings__placeholder-list">
+        @for (p of placeholders; track p.key) {
+          <li class="placeholder-item">
+            <code class="placeholder-item__key">{{ '{{' + p.key + '}}' }}</code>
+            <span class="placeholder-item__desc">{{ p.description }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    @for (level of levels; track level.key) {
+      <section class="card-panel notice-level">
+        <div class="notice-level__head">
+          <div>
+            <span class="badge" [class]="'badge ' + level.badgeClass">{{ level.label }}</span>
+            <span class="notice-settings__hint">{{ level.hint }}</span>
+          </div>
+          <label class="field field--inline">
+            <span class="field__label">Se emite desde el día de mora</span>
+            <input
+              class="field__input field__input--day"
+              type="number"
+              min="1"
+              max="365"
+              [value]="d[level.dayField]"
+              (input)="setNumber(level.dayField, $event)"
+            />
+          </label>
+        </div>
+
+        <div class="notice-level__body">
+          <div class="notice-level__editor">
+            <span class="field__label">Texto del mensaje</span>
+            <div class="notice-level__chips">
+              @for (p of placeholders; track p.key) {
+                <button type="button" class="chip" [title]="p.description" (click)="insertPlaceholder(level, p.key)">
+                  {{ p.key }}
+                </button>
+              }
+            </div>
+            <textarea
+              class="field__input field__textarea"
+              [id]="'tpl-' + level.key"
+              rows="10"
+              [value]="d[level.templateField]"
+              (input)="setText(level.templateField, $event)"
+            ></textarea>
+            @if (unknownByLevel()[level.key]?.length) {
+              <span class="notice-level__warn">
+                ⚠️ Marcadores desconocidos (no se reemplazarán): {{ unknownByLevel()[level.key].join(', ') }}
+              </span>
+            }
+          </div>
+
+          <div class="notice-level__preview">
+            <span class="field__label">Vista previa (datos de ejemplo)</span>
+            <pre class="notice-level__preview-box">{{ preview(level) }}</pre>
+          </div>
+        </div>
+      </section>
+    }
+  } @else {
+    <div class="card-panel notice-settings__loading">Cargando configuración…</div>
+  }
+</div>

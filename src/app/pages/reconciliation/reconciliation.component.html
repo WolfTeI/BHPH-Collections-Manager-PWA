@@ -1,0 +1,568 @@
+<div class="reconciliation-view">
+  <!-- Dropzone de archivo CSV y Acciones de Avisos Previos -->
+  <div class="reconciliation-top-bar">
+    <div
+      class="dropzone card-panel"
+      [class.dropzone--dragging]="isDraggingOver()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <div class="dropzone__content">
+        <span class="dropzone__icon">📄</span>
+        <div>
+          <h3>{{ i18n.t().reconciliation.uploadTitle }}</h3>
+          <p>{{ i18n.t().reconciliation.uploadSubtitle }}</p>
+        </div>
+        <input #csvFileInput type="file" accept=".csv,.pdf" (change)="onChaseUpload($event)" style="display: none;" />
+        <app-button
+          variant="glass"
+          color="indigo"
+          icon="📥"
+          (clicked)="csvFileInput.click()"
+        >
+          {{ i18n.t().reconciliation.selectCsv }}
+        </app-button>
+      </div>
+    </div>
+
+    <!-- Botón destacado de Aviso de Pago / Comprobante -->
+    <div class="notice-quick-panel card-panel">
+      <div class="notice-quick-content">
+        <span class="notice-icon">📷</span>
+        <div class="notice-text-box">
+          <h4>{{ i18n.t().reconciliation.noticesQuickTitle }}</h4>
+          <p>{{ i18n.t().reconciliation.noticesQuickSub }}</p>
+        </div>
+        <app-button
+          variant="glass"
+          color="sky"
+          icon="📷"
+          (clicked)="onOpenNoticeModal()"
+        >
+          {{ i18n.t().reconciliation.newNotice }}
+          @if (store.pendingNoticesCount() > 0) {
+            <span class="notice-count-badge">{{ store.pendingNoticesCount() }}</span>
+          }
+        </app-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bandeja de Avisos y Comprobantes Pendientes (si existen) -->
+  @if (store.pendingNoticesCount() > 0) {
+    <div class="pending-notices-banner card-panel">
+      <div class="pending-banner-header">
+        <div class="pending-banner-title">
+          <span>🔔</span>
+          <strong>{{ i18n.t().reconciliation.pendingNoticesTitle }} ({{ store.pendingNoticesCount() }})</strong>
+        </div>
+      </div>
+      <div class="notices-grid">
+        @for (notice of store.paymentNotices(); track notice.id || $index) {
+          @if (notice.status === 'Pending' || notice.status === 'InTransit') {
+            <div class="notice-card" [class.notice-card--overdue]="isOver48BusinessHours(notice)">
+              @if (notice.image_data) {
+                <div class="notice-thumb-box" (click)="onOpenPreviewNotice(notice.id!)" [title]="i18n.t().reconciliation.clickToViewReceipt">
+                  <img [src]="notice.image_data" alt="Comprobante" class="notice-thumb-img" />
+                  <span class="thumb-zoom-icon">🔍</span>
+                </div>
+              } @else {
+                <div class="notice-thumb-placeholder">
+                  <span>📱</span>
+                </div>
+              }
+              <div class="notice-card-info">
+                <div class="notice-card-top">
+                  <span class="badge badge--zelle">{{ notice.channel }}</span>
+                  @if (isOver48BusinessHours(notice)) {
+                    <span class="badge badge--warning-impact" title="Han pasado más de 48 horas hábiles sin conciliar con Chase">⚠️ Pendiente de impacto bancario</span>
+                  } @else {
+                    <span class="badge badge--in-transit" title="Pago acreditado contablemente. Mora viva en 0 y gracia extendida">⚡ Acreditación directa 48h</span>
+                  }
+                  <span class="notice-card-amount">{{ notice.amount | appCurrency }}</span>
+                </div>
+                <div class="notice-card-client">
+                  <strong>Deal #{{ notice.deal_id }}</strong> - {{ notice.buyer_name || notice.payer_name }}
+                </div>
+                @if (notice.vehicle_desc) {
+                  <div class="notice-card-vehicle">{{ notice.vehicle_desc }}</div>
+                }
+                @if (notice.reference_note) {
+                  <div class="notice-card-note">"{{ notice.reference_note }}"</div>
+                }
+                <div class="notice-card-actions">
+                  @if (notice.image_data) {
+                    <app-button
+                      size="sm"
+                      variant="ghost"
+                      color="sky"
+                      (clicked)="onOpenPreviewNotice(notice.id!)"
+                    >
+                      {{ i18n.t().reconciliation.viewReceiptBtn }}
+                    </app-button>
+                  }
+                  <app-button
+                    size="sm"
+                    variant="ghost"
+                    color="rose"
+                    (clicked)="onDismissNotice(notice.id)"
+                  >
+                    {{ i18n.t().reconciliation.dismissNotice }}
+                  </app-button>
+                </div>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Filtros de Bandeja de Conciliación y Búsqueda -->
+  <div class="reconciliation-toolbar">
+    <div class="reconciliation-filters">
+      <div class="filter-pills">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.pill-btn--active]="store.reconciliationFilter() === 'ALL'"
+          (click)="store.reconciliationFilter.set('ALL')"
+        >
+          {{ i18n.t().reconciliation.allTab }} ({{ store.bankTransactions().length }})
+        </button>
+        <button
+          type="button"
+          class="pill-btn pill-btn--green"
+          [class.pill-btn--active]="store.reconciliationFilter() === 'AutoMatch'"
+          (click)="store.reconciliationFilter.set('AutoMatch')"
+        >
+          🟢 {{ i18n.t().reconciliation.autoMatchTab }} ({{ store.autoMatchCount() }})
+        </button>
+        <button
+          type="button"
+          class="pill-btn pill-btn--yellow"
+          [class.pill-btn--active]="store.reconciliationFilter() === 'ProbableMatch'"
+          (click)="store.reconciliationFilter.set('ProbableMatch')"
+        >
+          🟡 {{ i18n.t().reconciliation.probableTab }} ({{ store.probableMatchCount() }})
+        </button>
+        <button
+          type="button"
+          class="pill-btn pill-btn--purple"
+          [class.pill-btn--active]="store.reconciliationFilter() === 'Unmatched'"
+          (click)="store.reconciliationFilter.set('Unmatched')"
+        >
+          🟣 {{ i18n.t().reconciliation.unmatchedTab }} ({{ store.unmatchedCount() }})
+        </button>
+        <button
+          type="button"
+          class="pill-btn pill-btn--blue"
+          [class.pill-btn--active]="store.reconciliationFilter() === 'Applied'"
+          (click)="store.reconciliationFilter.set('Applied')"
+        >
+          ✔️ {{ i18n.t().reconciliation.appliedTab }} ({{ store.appliedCount() }})
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.pill-btn--active]="store.reconciliationFilter() === 'Ignored'"
+          (click)="store.reconciliationFilter.set('Ignored')"
+        >
+          🚫 {{ i18n.currentLang() === 'es' ? 'Ignoradas' : 'Ignored' }} ({{ store.ignoredCount() }})
+        </button>
+      </div>
+
+
+      <div class="toolbar-actions-right">
+        @if (store.reconciliationFilter() === 'AutoMatch') {
+          <app-button
+            variant="glass"
+            color="emerald"
+            icon="✓"
+            (clicked)="onApplyAllAutoMatches()"
+          >
+            {{ i18n.t().reconciliation.approveSelected }}
+          </app-button>
+        }
+
+        <app-button
+          variant="glass"
+          color="indigo"
+          icon="📊"
+          (clicked)="openReportModal()"
+          [title]="selectedCount() > 0 ? ('Generar reporte de ' + selectedCount() + ' movimientos seleccionados') : 'Generar reporte y exportar movimientos bancarios'"
+        >
+          {{ selectedCount() > 0 ? ('Reporte (' + selectedCount() + ')') : 'Reporte Chase' }}
+        </app-button>
+      </div>
+    </div>
+
+    <!-- Barra de búsqueda y filtrado de movimientos bancarios y pagos sin asignar -->
+    <div class="reconciliation-search-bar">
+      <div class="search-input-wrapper">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          class="search-input"
+          [placeholder]="i18n.currentLang() === 'es' ? 'Buscar pagos sin asignar por pagador, descripción, monto, contrato...' : 'Search unassigned deposits by payer, description, amount, deal #...'"
+          [value]="store.reconciliationSearchTerm()"
+          (input)="onSearchInput($event)"
+        />
+        @if (store.reconciliationSearchTerm()) {
+          <button
+            type="button"
+            class="btn-clear-search"
+            (click)="store.reconciliationSearchTerm.set('')"
+            title="Limpiar búsqueda"
+          >
+            ✕
+          </button>
+        }
+      </div>
+
+      <div class="channel-filter-wrapper">
+        <label class="channel-filter-label">{{ i18n.currentLang() === 'es' ? 'Canal:' : 'Channel:' }}</label>
+        <select
+          class="channel-select"
+          [value]="store.reconciliationChannelFilter()"
+          (change)="onChannelChange($event)"
+        >
+          <option value="ALL">{{ i18n.currentLang() === 'es' ? 'Todos los canales' : 'All channels' }}</option>
+          @for (ch of store.availableChannels(); track ch) {
+            <option [value]="ch">{{ ch }}</option>
+          }
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="btn-toggle-advanced"
+        [class.active]="isAdvancedFiltersOpen() || hasActiveAdvancedFilters()"
+        (click)="toggleAdvancedFilters()"
+        title="Filtros por fecha y rango de montos"
+      >
+        <span>📅 {{ i18n.currentLang() === 'es' ? 'Filtros Avanzados' : 'Advanced Filters' }}</span>
+        @if (hasActiveAdvancedFilters()) {
+          <span class="active-dot"></span>
+        }
+      </button>
+
+      @if (store.reconciliationSearchTerm() || store.reconciliationChannelFilter() !== 'ALL' || hasActiveAdvancedFilters()) {
+        <div class="filter-results-badge">
+          <span>{{ store.filteredTransactions().length }} {{ i18n.currentLang() === 'es' ? 'resultados' : 'results' }}</span>
+          <button
+            type="button"
+            class="btn-reset-filters"
+            (click)="onResetAllFilters()"
+          >
+            {{ i18n.currentLang() === 'es' ? 'Restablecer' : 'Reset' }}
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Panel Desplegable de Filtros Avanzados (Fechas y Montos) -->
+    @if (isAdvancedFiltersOpen()) {
+      <div class="advanced-filters-panel card-panel">
+        <div class="advanced-filter-item">
+          <label class="filter-label">{{ i18n.currentLang() === 'es' ? 'Fecha Desde:' : 'Date From:' }}</label>
+          <input
+            type="date"
+            class="filter-date-input"
+            [value]="store.reconciliationDateFrom()"
+            (change)="onDateFromChange($event)"
+          />
+        </div>
+
+        <div class="advanced-filter-item">
+          <label class="filter-label">{{ i18n.currentLang() === 'es' ? 'Fecha Hasta:' : 'Date To:' }}</label>
+          <input
+            type="date"
+            class="filter-date-input"
+            [value]="store.reconciliationDateTo()"
+            (change)="onDateToChange($event)"
+          />
+        </div>
+
+        <div class="advanced-filter-item">
+          <label class="filter-label">{{ i18n.currentLang() === 'es' ? 'Monto Mínimo ($):' : 'Min Amount ($):' }}</label>
+          <input
+            type="number"
+            class="filter-number-input"
+            placeholder="0.00"
+            [value]="store.reconciliationMinAmount() ?? ''"
+            (input)="onMinAmountChange($event)"
+          />
+        </div>
+
+        <div class="advanced-filter-item">
+          <label class="filter-label">{{ i18n.currentLang() === 'es' ? 'Monto Máximo ($):' : 'Max Amount ($):' }}</label>
+          <input
+            type="number"
+            class="filter-number-input"
+            placeholder="999999.00"
+            [value]="store.reconciliationMaxAmount() ?? ''"
+            (input)="onMaxAmountChange($event)"
+          />
+        </div>
+
+        @if (hasActiveAdvancedFilters()) {
+          <div class="advanced-filter-actions">
+            <button
+              type="button"
+              class="btn-clear-adv"
+              (click)="onResetAllFilters()"
+            >
+              {{ i18n.currentLang() === 'es' ? 'Limpiar Filtros' : 'Clear Filters' }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+
+  <!-- Tabla de Movimientos Bancarios -->
+  <div class="card-panel table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="checkbox-col">
+            <input
+              type="checkbox"
+              class="select-checkbox"
+              [checked]="isAllSelected()"
+              (change)="toggleSelectAll()"
+              title="Seleccionar / deseleccionar todos los movimientos"
+            />
+          </th>
+          <th>{{ i18n.t().reconciliation.table.date }}</th>
+          <th>{{ i18n.t().reconciliation.table.channel }}</th>
+          <th>{{ i18n.t().reconciliation.table.amount }}</th>
+          <th>{{ i18n.t().reconciliation.table.description }}</th>
+          <th>{{ i18n.t().reconciliation.table.matchedClient }}</th>
+          <th>{{ i18n.t().reconciliation.table.score }}</th>
+          <th>{{ i18n.t().reconciliation.table.actions }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (tx of store.filteredTransactions(); track tx.id || $index) {
+          <tr
+            [class.row-selected]="tx.id && selectedTxIds().has(tx.id)"
+            [class.row-ignored]="tx.status === 'Ignored'"
+            [class.row-reversed]="tx.status === 'Reversed'"
+          >
+            <td class="checkbox-col" (click)="$event.stopPropagation()">
+              <input
+                type="checkbox"
+                class="select-checkbox"
+                [checked]="tx.id && selectedTxIds().has(tx.id)"
+                (change)="toggleSelectTx(tx.id!, $event)"
+              />
+            </td>
+            <td class="font-mono">{{ tx.posting_date | appDate }}</td>
+
+            <td>
+              <span class="badge" [class.badge--zelle]="tx.channel === 'Zelle'">
+                {{ tx.channel }}
+              </span>
+            </td>
+            <td class="amount-cell">
+              <strong
+                [class.text-success]="tx.amount > 0 && tx.status !== 'Reversed'"
+                [class.text-danger]="tx.amount < 0 || tx.status === 'Reversed'"
+                appFitValue
+              >
+                {{ tx.amount | appCurrency }}
+              </strong>
+            </td>
+            <td class="desc-cell" [title]="tx.raw_description">{{ tx.raw_description }}</td>
+            <td>
+              @if (tx.status === 'Applied') {
+                <span class="badge badge--up-to-date">{{ i18n.t().reconciliation.reconciledBadge }} (Deal #{{ tx.matched_deal_id }})</span>
+              } @else if (tx.status === 'Reversed') {
+                <span class="badge badge--urgent-repo" title="Movimiento compensado/anulado por rechazo bancario ACH (Debit Return)">
+                  🔴 {{ i18n.currentLang() === 'es' ? 'ACH REBOTADO' : 'ACH BOUNCED' }}
+                  @if (tx.matched_deal_id) { (Deal #{{ tx.matched_deal_id }}) }
+                </span>
+              } @else if (tx.suggested_split; as split) {
+                <div class="matched-box split-suggested-box" (click)="onOpenSplitModal(tx)" title="Auto-Split">
+                  <div class="split-suggested-header">
+                    <span class="split-icon">⚡</span>
+                    <strong>{{ i18n.t().reconciliation.autoSplitDetected }}</strong>
+                  </div>
+                  <div class="split-suggested-client">{{ split.client_name }}</div>
+                  <div class="split-suggested-items">
+                    @for (item of split.items; track item.deal_id) {
+                      <span class="split-item-pill">
+                        #{{ item.deal_id }}: {{ item.amount | appCurrency }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              } @else if (tx.matched_deal_id) {
+                <div class="matched-box" [class.matched-box--notice]="tx.matched_notice_id">
+                  <div class="matched-deal-line">
+                    <strong>#{{ tx.matched_deal_id }}</strong> - {{ tx.matched_buyer_name }}
+                    <button
+                      type="button"
+                      class="btn-clear-match"
+                      (click)="onClearMatch(tx)"
+                      title="Quitar asignación y elegir otra cuenta"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  @if (tx.matched_notice_id) {
+                    <div class="notice-badge-chip" (click)="onOpenPreviewNotice(tx.matched_notice_id!)" [title]="i18n.t().reconciliation.linkedReceipt">
+                      <span>📸 {{ i18n.t().reconciliation.linkedReceipt }}</span>
+                      <span class="chip-action">{{ i18n.t().reconciliation.viewReceiptChip }}</span>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <app-deal-search-picker
+                  [deals]="store.deals()"
+                  [placeholder]="i18n.t().reconciliation.assignDealPlaceholder"
+                  (dealSelected)="onApplySingle(tx, $event)"
+                />
+              }
+            </td>
+            <td>
+              <span
+                class="badge"
+                [class.badge--up-to-date]="tx.match_score >= 85"
+                [class.badge--notice-1]="tx.match_score >= 40 && tx.match_score < 85"
+                [class.badge--notice-3]="tx.match_score < 40"
+              >
+                {{ tx.match_score }}%
+              </span>
+            </td>
+            <td>
+              <div class="actions-cell">
+                @if (tx.status === 'Applied') {
+                  <app-button
+                    size="sm"
+                    variant="ghost"
+                    color="rose"
+                    icon="↩"
+                    title="Deshacer y revertir este pago conciliado"
+                    (clicked)="onRevertPayment(tx)"
+                  >
+                    {{ i18n.currentLang() === 'es' ? 'Revertir' : 'Revert' }}
+                  </app-button>
+                } @else if (tx.status === 'Reversed') {
+                  <span class="text-muted font-mono" style="font-size: 0.75rem; padding: 0.25rem 0.5rem; background: var(--app-surface-secondary); border-radius: 0.35rem;" title="Transacción anulada y compensada con el crédito bancario">
+                    ⚖️ {{ i18n.currentLang() === 'es' ? 'Compensado' : 'Offset' }}
+                  </span>
+                } @else if (tx.status === 'Ignored') {
+                  <app-button
+                    size="sm"
+                    variant="glass"
+                    color="slate"
+                    icon="↩"
+                    title="Restaurar a pendientes"
+                    (clicked)="onUnignoreTx(tx)"
+                  >
+                    {{ i18n.currentLang() === 'es' ? 'Restaurar' : 'Restore' }}
+                  </app-button>
+                  <app-button
+                    size="sm"
+                    variant="ghost"
+                    color="rose"
+                    icon="🗑️"
+                    title="Eliminar permanentemente de la lista"
+                    (clicked)="onDeleteTx(tx)"
+                  />
+                } @else {
+                  @if (tx.suggested_split) {
+                    <app-button
+                      size="sm"
+                      variant="glass"
+                      color="emerald"
+                      title="Split"
+                      (clicked)="onOpenSplitModal(tx)"
+                    >
+                      {{ i18n.t().reconciliation.reviewSplitBtn }}
+                    </app-button>
+                  } @else if (tx.matched_deal_id) {
+                    <app-button
+                      size="sm"
+                      variant="glass"
+                      color="indigo"
+                      icon="✓"
+                      (clicked)="onApplySingle(tx, tx.matched_deal_id)"
+                    >
+                      {{ i18n.t().reconciliation.applySingleBtn }}
+                    </app-button>
+                  }
+                  @if (!tx.suggested_split) {
+                    <app-button
+                      size="sm"
+                      variant="glass"
+                      color="slate"
+                      icon="✂️"
+                      (clicked)="onOpenSplitModal(tx)"
+                    >
+                      {{ i18n.t().reconciliation.splitBtn }}
+                    </app-button>
+                  }
+                  <app-button
+                    size="sm"
+                    variant="ghost"
+                    color="amber"
+                    icon="🚫"
+                    title="Ignorar movimiento (no es cobro)"
+                    (clicked)="onIgnoreTx(tx)"
+                  />
+                  <app-button
+                    size="sm"
+                    variant="ghost"
+                    color="rose"
+                    icon="🗑️"
+                    title="Eliminar este movimiento"
+                    (clicked)="onDeleteTx(tx)"
+                  />
+                }
+              </div>
+            </td>
+          </tr>
+        }
+        @if (store.filteredTransactions().length === 0) {
+          <tr>
+            <td colspan="8" class="text-center text-muted" style="padding: 2rem;">
+              {{ i18n.t().reconciliation.emptyState }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modales de Avisos de Pago -->
+  @if (store.activeNoticeModal()) {
+    <app-notice-modal
+      [availableDeals]="store.deals()"
+      (close)="onCloseNoticeModal()"
+      (submitNotice)="onSubmitNotice($event)"
+    />
+  }
+
+  @if (store.previewNoticeImage(); as preview) {
+    <app-notice-preview-modal
+      [notice]="preview"
+      (close)="onClosePreviewNotice()"
+    />
+  }
+
+  <!-- Modal de Reportes de Conciliación Bancaria Chase -->
+  @if (isReportModalOpen()) {
+    <app-reconciliation-report-modal
+      [selectedTransactions]="selectedTxsList()"
+      [allTransactions]="store.filteredTransactions()"
+      (close)="closeReportModal()"
+    />
+  }
+</div>
+

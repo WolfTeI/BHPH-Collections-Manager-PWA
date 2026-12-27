@@ -1,0 +1,155 @@
+@if (transaction) {
+  <div class="modal-backdrop" (click)="close.emit()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">{{ i18n.t().modals.splitModal.title }}</h2>
+          <span class="modal-subtitle">
+            {{ i18n.t().modals.splitModal.originalDeposit }} <strong>{{ transaction.amount | appCurrency }}</strong> — {{ transaction.posting_date }}
+          </span>
+        </div>
+        <button type="button" class="btn-close" (click)="close.emit()">×</button>
+      </div>
+
+      <div class="split-info-banner">
+        <p><strong>{{ i18n.t().modals.splitModal.description }}</strong> {{ transaction.raw_description }}</p>
+      </div>
+
+      <!-- Asistente de Avisos de Pago Pendientes (Cash App, ATM, Venmo) -->
+      @if (activeNotices.length > 0) {
+        <div class="split-notices-assistant">
+          <div class="assistant-header">
+            <h4>💡 Avisos Pendientes por acreditar en esta cuenta ({{ activeNotices.length }}):</h4>
+            @if (exactNoticesMatch; as match) {
+              <button
+                type="button"
+                class="btn-auto-match-split"
+                (click)="applyExactNoticesMatch(match)"
+              >
+                ⚡ Auto-desglosar con {{ match.length }} avisos ({{ transaction.amount | appCurrency }})
+              </button>
+            }
+          </div>
+          <div class="notices-chips-list">
+            @for (notice of activeNotices; track notice.id) {
+              <div class="notice-chip-card">
+                <div class="notice-chip-info">
+                  <span class="chip-channel badge">{{ notice.channel }}</span>
+                  <strong class="chip-amount">{{ notice.amount | appCurrency }}</strong>
+                  <span class="chip-client">Deal #{{ notice.deal_id }} — {{ notice.buyer_name || notice.payer_name || 'Cliente' }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn-add-notice-split"
+                  (click)="useNotice(notice)"
+                  title="Sumar este comprobante al desglose"
+                >
+                  ➕ Usar en Split
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="split-rows-container">
+        @for (row of rows; track $index; let i = $index) {
+          <div class="split-row">
+            <div class="field-group">
+              <div class="split-deal-header">
+                <label>{{ i18n.t().modals.splitModal.dealClientLabel }}</label>
+                <button
+                  type="button"
+                  class="btn-sales-toggle"
+                  [class.btn-sales-toggle--active]="row.deal_id === 'SALES'"
+                  (click)="toggleSalesRow(row)"
+                  type="button"
+                >
+                  {{ row.deal_id === 'SALES' ? '✓ ' + i18n.t().modals.splitModal.salesOption : i18n.t().modals.splitModal.imputeToSales }}
+                </button>
+              </div>
+
+              @if (row.deal_id === 'SALES') {
+                <div class="sales-assigned-box">
+                  <span class="sales-icon">💼</span>
+                  <div class="sales-info">
+                    <strong>{{ i18n.t().modals.splitModal.salesOption }}</strong>
+                    <small>Imputación contable externa / Financiera (No descuenta de BHPH)</small>
+                  </div>
+                </div>
+              } @else {
+                <app-deal-search-picker
+                  [deals]="availableDeals"
+                  [placeholder]="row.deal_id ? ('Deal #' + row.deal_id) : i18n.t().modals.splitModal.selectDealPlaceholder"
+                  (dealSelected)="row.deal_id = $event"
+                />
+              }
+            </div>
+
+            <div class="field-group amount-group">
+              <label>{{ i18n.t().modals.splitModal.amountLabel }}</label>
+              <input
+                type="number"
+                [(ngModel)]="row.amount"
+                class="input-control"
+                placeholder="0.00"
+                step="0.01"
+              />
+            </div>
+
+            <div class="field-group">
+              <label>{{ i18n.t().modals.splitModal.noteLabel }}</label>
+              <input
+                type="text"
+                [(ngModel)]="row.note"
+                class="input-control"
+                [placeholder]="i18n.t().modals.splitModal.notePlaceholder"
+              />
+            </div>
+
+            <button
+              type="button"
+              class="btn-remove"
+              (click)="removeRow(i)"
+              [disabled]="rows.length <= 1"
+              [title]="i18n.t().modals.splitModal.removeRowTitle"
+            >
+              ✕
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="split-footer-summary">
+        <button type="button" class="btn-secondary" (click)="addRow()">
+          {{ i18n.t().modals.splitModal.addRow }}
+        </button>
+
+        <div class="totals-display">
+          <div class="total-line">
+            <span>{{ i18n.t().modals.splitModal.totalAssigned }}</span>
+            <strong [class.text-danger]="totalSplit !== transaction.amount" [class.text-success]="totalSplit === transaction.amount">
+              {{ totalSplit | appCurrency }}
+            </strong>
+          </div>
+          <div class="total-line">
+            <span>{{ i18n.t().modals.splitModal.difference }}</span>
+            <span>{{ (transaction.amount - totalSplit) | appCurrency }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="close.emit()">{{ i18n.t().modals.splitModal.cancel }}</button>
+        <button
+          type="button"
+          class="btn-primary"
+          [disabled]="!isValid"
+          (click)="saveSplit()"
+        >
+          {{ i18n.t().modals.splitModal.applySplit }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

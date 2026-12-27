@@ -1,0 +1,192 @@
+<div class="reminders-view">
+  <div class="reminders-header card-panel">
+    <div class="reminders-header__top">
+      <div>
+        <h2>{{ i18n.t().reminders.title }}</h2>
+        <p>{{ i18n.t().reminders.subtitle }}</p>
+      </div>
+    </div>
+
+    <div class="reminders-filters" role="tablist">
+      <button
+        type="button"
+        class="reminder-filter"
+        [class.reminder-filter--active]="activeFilter() === 'ALL'"
+        (click)="setFilter('ALL')"
+      >
+        {{ i18n.t().reminders.filterAll }}
+        <span class="reminder-filter__count">{{ counts().all }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="reminder-filter reminder-filter--notice-1"
+        [class.reminder-filter--active]="activeFilter() === 'first'"
+        (click)="setFilter('first')"
+      >
+        🟡 {{ i18n.t().reminders.filterFirst }}
+        <span class="reminder-filter__count">{{ counts().first }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="reminder-filter reminder-filter--notice-2"
+        [class.reminder-filter--active]="activeFilter() === 'second'"
+        (click)="setFilter('second')"
+      >
+        🟠 {{ i18n.t().reminders.filterSecond }}
+        <span class="reminder-filter__count">{{ counts().second }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="reminder-filter reminder-filter--notice-3"
+        [class.reminder-filter--active]="activeFilter() === 'third'"
+        (click)="setFilter('third')"
+      >
+        🔴 {{ i18n.t().reminders.filterThird }}
+        <span class="reminder-filter__count">{{ counts().third }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="reminder-filter reminder-filter--post-third"
+        [class.reminder-filter--active]="activeFilter() === 'post-third'"
+        (click)="setFilter('post-third')"
+      >
+        🚨 {{ i18n.t().reminders.filterPostThird }}
+        <span class="reminder-filter__count">{{ counts().postThird }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="reminder-filter reminder-filter--final"
+        [class.reminder-filter--active]="activeFilter() === 'final'"
+        (click)="setFilter('final')"
+      >
+        ⛔ {{ i18n.t().reminders.filterFinal }}
+        <span class="reminder-filter__count">{{ counts().final }}</span>
+      </button>
+
+      @if (counts().arrangement > 0) {
+        <button
+          type="button"
+          class="reminder-filter reminder-filter--arrangement"
+          [class.reminder-filter--active]="activeFilter() === 'arrangement'"
+          (click)="setFilter('arrangement')"
+        >
+          🤝 {{ i18n.t().reminders.filterArrangements }}
+          <span class="reminder-filter__count">{{ counts().arrangement }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="reminders-list">
+    @for (d of prioritizedDeals(); track d.deal_id) {
+      <div class="reminder-card card-panel">
+        <div class="reminder-card__header">
+          <div>
+            <strong>{{ d.buyer_name }}</strong>
+            <span class="text-muted"> — Deal #{{ d.deal_id }} ({{ d.vehicle_desc }})</span>
+          </div>
+          <div class="reminder-card__badges">
+            @if (d.reputation_tier === 'TierA') {
+              <span class="badge-icon badge-icon--tier-a" [title]="'Score: ' + d.reputation_score + '/100 | Grace: ' + d.grace_days + 'd'">
+                <svg class="tier-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              </span>
+            } @else if (d.reputation_tier === 'TierB') {
+              <span class="badge-icon badge-icon--tier-b" [title]="'Score: ' + d.reputation_score + '/100 | Grace: ' + d.grace_days + 'd'">
+                <svg class="tier-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            } @else {
+              <span class="badge-icon badge-icon--tier-c" [title]="'Score: ' + d.reputation_score + '/100 | Grace: 0d'">
+                <svg class="tier-svg tier-svg--c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </span>
+            }
+
+            <span [class]="'badge ' + i18n.getNoticeBadgeClass(i18n.determineNoticeLevel(d))">
+              {{ i18n.getNoticeBadgeLabel(i18n.determineNoticeLevel(d)) }}
+            </span>
+
+            @if (d.days_past_due > 0) {
+              <span class="badge badge--urgent-repo">{{ d.days_past_due }} {{ i18n.t().reminders.daysPastDueBadge }}</span>
+            } @else {
+              <span class="badge badge--notice-1">{{ i18n.t().reminders.dueBadge }}: {{ d.next_due_date }}</span>
+            }
+
+            @if (d.insurance_status === 'Canceled') {
+              <span class="badge badge--urgent-repo" title="Póliza cancelada - Requiere intimación de 24hs">
+                ⚠️ Seguro Cancelado
+              </span>
+            }
+
+            @if (store.getPtpStatus(d); as ptp) {
+              @if (ptp.type === 'ACTIVE') {
+                <span class="badge badge--ptp-active" title="Promesa de pago acordada">
+                  🤝 PTP {{ ptp.date | appDate }}
+                </span>
+              } @else if (ptp.type === 'BROKEN') {
+                <span class="badge badge--ptp-broken" title="Promesa de pago incumplida">
+                  ⚠️ PTP Vencida {{ ptp.date | appDate }}
+                </span>
+              }
+            }
+          </div>
+        </div>
+
+        <div class="message-preview-box">
+          {{ i18n.generateCustomerMessage(d) }}
+        </div>
+
+        <div class="reminder-card__footer">
+          <app-button
+            size="sm"
+            variant="glass"
+            color="emerald"
+            (clicked)="store.openWhatsApp(d)"
+            [title]="d.whatsapp_group_url ? 'Abrir grupo de WhatsApp y copiar recordatorio' : 'Abrir chat en WhatsApp'"
+          >
+            {{ d.whatsapp_group_url ? '👥 Grupo WhatsApp' : ('💬 ' + i18n.t().reminders.openWhatsApp) }}
+          </app-button>
+          <app-button
+            size="sm"
+            variant="glass"
+            color="amber"
+            icon="⚠️"
+            (clicked)="store.openInsuranceCanceledWhatsApp(d)"
+            title="Enviar WhatsApp intimación de 24hs por seguro cancelado (texto de la marca)"
+          >
+            Seguro 24h
+          </app-button>
+          <app-button
+            size="sm"
+            variant="glass"
+            color="indigo"
+            icon="🤝"
+            (clicked)="store.openPtpModal(d)"
+            title="Pactar promesa de pago"
+          >
+            PTP
+          </app-button>
+          <app-button
+            size="sm"
+            variant="glass"
+            color="slate"
+            (clicked)="onCopyCustomerMessage(d)"
+          >
+            {{ store.copiedId() === d.deal_id ? '✓ ' + i18n.t().reminders.copied : '📋 ' + i18n.t().reminders.copyWhatsApp }}
+          </app-button>
+        </div>
+      </div>
+    }
+
+    @if (prioritizedDeals().length === 0) {
+      <div class="card-panel text-center" style="padding: 2.5rem;">
+        <span style="font-size: 2rem;">🎉</span>
+        <h3 style="margin-top: 0.5rem;">{{ i18n.t().reminders.noRemindersTitle }}</h3>
+        <p class="text-muted">{{ i18n.t().reminders.noRemindersSub }}</p>
+      </div>
+    }
+  </div>
+</div>

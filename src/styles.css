@@ -1,0 +1,267 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+/* Clases de utilidad y componentes de diseño BEM */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.badge--up-to-date {
+  background: var(--status-up-to-date-bg);
+  color: var(--status-up-to-date);
+  border: 1px solid var(--status-up-to-date);
+}
+
+.badge--notice-1 {
+  background: var(--status-notice-1-bg);
+  color: var(--status-notice-1);
+  border: 1px solid var(--status-notice-1);
+}
+
+.badge--notice-2 {
+  background: var(--status-notice-2-bg);
+  color: var(--status-notice-2);
+  border: 1px solid var(--status-notice-2);
+}
+
+.badge--notice-3 {
+  background: var(--status-notice-3-bg);
+  color: var(--status-notice-3);
+  border: 1px solid var(--status-notice-3);
+}
+
+.badge--post-third {
+  background: var(--status-post-third-bg);
+  color: var(--status-post-third);
+  border: 1px solid var(--status-post-third);
+}
+
+.badge--final-notice {
+  background: var(--status-final-notice-bg);
+  color: var(--status-final-notice);
+  border: 1px solid var(--status-final-notice);
+}
+
+.badge--urgent-repo {
+  background: var(--status-urgent-repo-bg);
+  color: var(--status-urgent-repo);
+  border: 1px solid var(--status-urgent-repo);
+}
+
+.badge--zelle {
+  background: var(--status-zelle-bg);
+  color: var(--status-zelle);
+  border: 1px solid var(--status-zelle);
+}
+
+.badge--bulk {
+  background: rgba(147, 51, 234, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.4);
+}
+
+/* Tarjetas y superficies */
+.card-panel {
+  background: var(--app-card-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-panel:hover {
+  border-color: var(--app-border-hover);
+}
+
+/* Tablas con diseño profesional y ancho máximo controlado */
+.table-container {
+  overflow-x: auto;
+  max-width: 1440px;
+}
+
+.data-table {
+  width: 100%;
+  max-width: 1440px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  table-layout: auto;
+}
+
+.data-table th {
+  background: var(--app-surface-secondary);
+  color: var(--app-text-secondary);
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--app-border);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-text-primary);
+  vertical-align: middle;
+}
+
+.data-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.data-table tbody tr:hover {
+  background-color: var(--app-surface-secondary);
+}
+
+/* Botones con estilo moderno */
+.btn-primary {
+  background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--app-surface-secondary);
+  color: var(--app-text-primary);
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-weight: 500;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  background: var(--app-surface-tertiary);
+}
+
+/* Campos de formulario universales */
+.form-control {
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--app-surface-secondary);
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  color: var(--app-text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  color: var(--app-text-secondary);
+  margin-bottom: 4px;
+}
+
+.text-danger {
+  color: #ef4444;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.font-bold {
+  font-weight: 700;
+}
+
+/* --- Garantía Global de Contraste Tipográfico Material 3 --- */
+/* Asegura que los textos sobre fondos claros y oscuros utilicen siempre on-surface / on-background */
+.kpi-card__value {
+  color: var(--mat-sys-on-surface, #0f172a) !important;
+}
+
+body.dark-theme .kpi-card__value,
+html.dark-theme .kpi-card__value {
+  color: var(--mat-sys-on-surface, #f8fafc) !important;
+}
+
+.kpi-card__title {
+  color: var(--mat-sys-on-surface-variant, #334155) !important;
+}
+
+body.dark-theme .kpi-card__title,
+html.dark-theme .kpi-card__title {
+  color: var(--mat-sys-on-surface-variant, #cbd5e1) !important;
+}
+
+.kpi-card__note {
+  color: var(--mat-sys-on-surface-variant, #475569) !important;
+}
+
+body.dark-theme .kpi-card__note,
+html.dark-theme .kpi-card__note {
+  color: var(--mat-sys-on-surface-variant, #94a3b8) !important;
+}
+
+.analytics-header__title {
+  color: var(--mat-sys-on-surface, #0f172a) !important;
+}
+
+body.dark-theme .analytics-header__title,
+html.dark-theme .analytics-header__title {
+  color: var(--mat-sys-on-surface, #f8fafc) !important;
+}
+
+.analytics-header__subtitle {
+  color: var(--mat-sys-on-surface-variant, #334155) !important;
+}
+
+body.dark-theme .analytics-header__subtitle,
+html.dark-theme .analytics-header__subtitle {
+  color: var(--mat-sys-on-surface-variant, #cbd5e1) !important;
+}
+
+.chart-card__title,
+.payments-audit__title {
+  color: var(--mat-sys-on-surface, #0f172a) !important;
+}
+
+body.dark-theme .chart-card__title,
+body.dark-theme .payments-audit__title,
+html.dark-theme .chart-card__title,
+html.dark-theme .payments-audit__title {
+  color: var(--mat-sys-on-surface, #f8fafc) !important;
+}

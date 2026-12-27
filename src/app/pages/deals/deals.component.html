@@ -1,0 +1,1035 @@
+<div class="deals-view">
+  @if (!store.selectedDeal()) {
+    <mat-tab-group
+      class="deals-mat-tabs"
+      animationDuration="200ms"
+      [selectedIndex]="selectedTabIndex()"
+      (selectedIndexChange)="onTabChange($event)"
+    >
+      <!-- ========================================== -->
+      <!-- PESTAÑA 1: CUENTAS ACTIVAS                -->
+      <!-- ========================================== -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <div class="mat-tab-label-custom">
+            <span class="tab-icon">🚗</span>
+            <span class="tab-title">{{ i18n.t().deals.tabs.active }}</span>
+            <span class="tab-badge">{{ activeDealsCount() }}</span>
+          </div>
+        </ng-template>
+
+        <div class="tab-body-container">
+          <!-- Toolbar exclusiva de Cuentas Activas (Búsqueda + Filtros + Acciones de Importación y Alta) -->
+          <div class="deals-toolbar card-panel">
+            <div class="search-wrap">
+              <input
+                type="text"
+                class="search-input"
+                [placeholder]="i18n.t().deals.searchPlaceholder"
+                [ngModel]="store.searchTerm()"
+                (ngModelChange)="store.searchTerm.set($event)"
+              />
+            </div>
+
+            <div class="filter-controls">
+              <select
+                class="status-select"
+                [ngModel]="store.filterStatus()"
+                (ngModelChange)="store.filterStatus.set($event)"
+              >
+                <option value="ALL">{{ i18n.t().deals.all }}</option>
+                <option value="Active">{{ i18n.t().deals.statusActive }}</option>
+                <option value="Delinquent">{{ i18n.t().deals.statusDelinquent }}</option>
+                <option value="TIER_A">{{ i18n.t().deals.tierAFilter }}</option>
+                <option value="TIER_B">{{ i18n.t().deals.tierBFilter }}</option>
+                <option value="TIER_C">{{ i18n.t().deals.tierCFilter }}</option>
+              </select>
+
+              <!-- Botones de Ingesta y Operación (Exclusivos de Cuentas Activas) -->
+              <!-- Botón Principal: Importar Cartera Oficial (Report for App BHPH) -->
+              <input
+                type="file"
+                #importDealsInput
+                (change)="onDealerCenterUpload($event)"
+                accept=".pdf"
+                style="display: none;"
+              />
+              <app-button
+                size="sm"
+                variant="glass"
+                color="indigo"
+                icon="📥"
+                (clicked)="importDealsInput.click()"
+                title="Cargar cartera oficial completa (Report for App BHPH.pdf) con teléfonos, VINs y frecuencias"
+              >
+                Importar Deals
+              </app-button>
+
+              <!-- Botón Secundario: Calibrar mora con reporte clásico de DealerCenter -->
+              <input
+                type="file"
+                #calibrateDcInput
+                (change)="onDealerCenterUpload($event)"
+                accept=".pdf,.csv,.txt"
+                style="display: none;"
+              />
+              <app-button
+                size="sm"
+                variant="glass"
+                color="slate"
+                icon="⚙️"
+                (clicked)="calibrateDcInput.click()"
+                title="Calibrar mora histórica y saldos de cuentas viejas mediante reporte Active Accounts de DealerCenter"
+              >
+                Calibrar con DealerCenter
+              </app-button>
+
+              <input
+                type="file"
+                #insuranceFileInput
+                (change)="onInsuranceExcelUpload($event)"
+                accept=".xlsx,.xls"
+                style="display: none;"
+              />
+              <app-button
+                size="sm"
+                variant="glass"
+                color="sky"
+                (clicked)="insuranceFileInput.click()"
+                title="Importar planilla Excel de seguros para enriquecer pólizas y códigos VIN"
+              >
+                {{ i18n.t().deals.importInsuranceBtn }}
+              </app-button>
+
+              <app-button
+                size="sm"
+                variant="glass"
+                color="purple"
+                (clicked)="store.activeCreateDealModal.set(true)"
+                title="Crear un nuevo contrato de forma manual"
+              >
+                {{ i18n.t().deals.newContractBtn }}
+              </app-button>
+
+              <app-button
+                size="sm"
+                variant="glass"
+                color="indigo"
+                icon="📊"
+                (clicked)="openReportModal('active')"
+                [title]="selectedCount() > 0 ? ('Generar reporte de ' + selectedCount() + ' cuentas seleccionadas') : 'Generar reporte y exportar cuentas activas'"
+              >
+                {{ selectedCount() > 0 ? ('Reporte (' + selectedCount() + ')') : 'Reporte' }}
+              </app-button>
+
+              <app-button
+                size="sm"
+                variant="glass"
+                color="emerald"
+                (clicked)="onOpenManualPayment()"
+              >
+                {{ i18n.t().deals.makePaymentBtn }}
+              </app-button>
+            </div>
+          </div>
+
+          <!-- Listado de Cuentas Activas -->
+          <div class="card-panel table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="checkbox-col">
+                    <input
+                      type="checkbox"
+                      class="select-checkbox"
+                      [checked]="isAllActiveSelected()"
+                      (change)="toggleSelectAll('active')"
+                      title="Seleccionar / deseleccionar todas las cuentas activas"
+                    />
+                  </th>
+                  <th>{{ i18n.t().deals.table.dealId }}</th>
+                  <th>{{ i18n.t().deals.table.client }}</th>
+                  <th>{{ i18n.t().deals.reputation }}</th>
+                  <th>{{ i18n.t().deals.table.vehicle }}</th>
+                  <th>{{ i18n.t().deals.table.dueAmount }}</th>
+                  <th>{{ i18n.t().deals.table.dueDate }}</th>
+                  <th>{{ i18n.t().deals.table.daysPastDue }}</th>
+                  <th>{{ i18n.t().deals.table.totalBalance }}</th>
+                  <th>{{ i18n.t().deals.table.status }}</th>
+                  <th>{{ i18n.t().deals.table.actions }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of filteredActiveDeals(); track d.deal_id) {
+                  <tr
+                    class="clickable-row"
+                    [class.row-selected]="selectedDealIds().has(d.deal_id)"
+                    (click)="onSelectDeal(d)"
+                  >
+                    <td class="checkbox-col" (click)="$event.stopPropagation()">
+                      <input
+                        type="checkbox"
+                        class="select-checkbox"
+                        [checked]="selectedDealIds().has(d.deal_id)"
+                        (change)="toggleSelectDeal(d.deal_id, $event)"
+                      />
+                    </td>
+                    <td><strong>#{{ d.deal_id }}</strong></td>
+
+                    <td>{{ d.buyer_name }}</td>
+                    <td>
+                      @if (d.reputation_tier === 'TierA') {
+                        <span class="badge-icon badge-icon--tier-a" [title]="'Score: ' + d.reputation_score + '/100 | Grace: ' + d.grace_days + 'd'">
+                          <svg class="tier-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        </span>
+                      } @else if (d.reputation_tier === 'TierB') {
+                        <span class="badge-icon badge-icon--tier-b" [title]="'Score: ' + d.reputation_score + '/100 | Grace: ' + d.grace_days + 'd'">
+                          <svg class="tier-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </span>
+                      } @else {
+                        <span class="badge-icon badge-icon--tier-c" [title]="'Score: ' + d.reputation_score + '/100 | Grace: 0d'">
+                          <svg class="tier-svg tier-svg--c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </span>
+                      }
+                    </td>
+                    <td>{{ d.vehicle_desc }}</td>
+                    <td>
+                      <div class="due-amount-cell">
+                        <strong>{{ d.due_amount | appCurrency }}</strong>
+                        <span
+                          class="cadence-badge"
+                          [class.cadence-badge--weekly]="d.payment_frequency === 'WEEKLY'"
+                          [class.cadence-badge--monthly]="d.payment_frequency === 'MONTHLY'"
+                          [class.cadence-badge--biweekly]="!d.payment_frequency || d.payment_frequency === 'BIWEEKLY'"
+                          [title]="'Cuota pactada: ' + (d.contracted_payment | appCurrency)"
+                        >
+                          @if (d.payment_frequency === 'WEEKLY') {
+                            🗓️ Sem. {{ d.contracted_payment | appCurrency }}
+                          } @else if (d.payment_frequency === 'MONTHLY') {
+                            🗓️ Mens. {{ d.contracted_payment | appCurrency }}
+                          } @else {
+                            🗓️ Quinc. {{ d.contracted_payment | appCurrency }}
+                          }
+                        </span>
+                      </div>
+                    </td>
+                    <td class="font-mono">{{ d.next_due_date | appDate }}</td>
+                    <td>
+                      <span
+                        class="badge"
+                        [class.badge--up-to-date]="d.days_past_due === 0"
+                        [class.badge--notice-1]="d.days_past_due === 1"
+                        [class.badge--notice-2]="d.days_past_due >= 2 && d.days_past_due <= 3"
+                        [class.badge--notice-3]="d.days_past_due >= 4 && d.days_past_due <= 9"
+                        [class.badge--urgent-repo]="d.days_past_due >= 10"
+                      >
+                        {{ d.days_past_due }}d
+                      </span>
+                    </td>
+                    <td>{{ d.total_balance | appCurrency }}</td>
+                    <td>
+                      <span
+                        class="badge"
+                        [class.badge--up-to-date]="d.status === 'Active'"
+                        [class.badge--notice-3]="d.status === 'Delinquent'"
+                      >
+                        {{ d.status === 'Active' ? i18n.t().deals.statusActive : i18n.t().deals.statusDelinquent }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="row-actions" (click)="$event.stopPropagation()">
+                        <app-button
+                          size="sm"
+                          variant="glass"
+                          color="slate"
+                          (clicked)="onSelectDeal(d)"
+                          title="Ver ficha técnica completa del contrato"
+                        >
+                          {{ i18n.t().dashboard.viewDetails }}
+                        </app-button>
+                        @if (d.days_past_due >= 10) {
+                          <app-button
+                            size="sm"
+                            variant="glass"
+                            color="rose"
+                            (clicked)="onStartRepo(d)"
+                            title="Mover a etapa de recupero vehicular / emitir orden de embargo"
+                          >
+                            {{ i18n.t().deals.startRepoBtn }}
+                          </app-button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="10" class="empty-state-cell">
+                      <p class="empty-text">{{ i18n.t().deals.emptyActive }}</p>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- ========================================== -->
+      <!-- PESTAÑA 2: RECUPERO VEHICULAR (REPO)      -->
+      <!-- ========================================== -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <div class="mat-tab-label-custom">
+            <span class="tab-icon">🚨</span>
+            <span class="tab-title">{{ i18n.t().deals.tabs.repo }}</span>
+            @if (repoDealsCount() > 0) {
+              <span class="tab-badge tab-badge--danger">{{ repoDealsCount() }}</span>
+            } @else {
+              <span class="tab-badge tab-badge--muted">0</span>
+            }
+          </div>
+        </ng-template>
+
+        <div class="tab-body-container">
+          <!-- Toolbar de Repo (Solo Búsqueda y Subfiltro) -->
+          <div class="deals-toolbar card-panel">
+            <div class="search-wrap">
+              <input
+                type="text"
+                class="search-input"
+                [placeholder]="i18n.t().deals.searchPlaceholder"
+                [ngModel]="store.searchTerm()"
+                (ngModelChange)="store.searchTerm.set($event)"
+              />
+            </div>
+            <div class="filter-controls">
+              <select
+                class="status-select"
+                [ngModel]="repoSubFilter()"
+                (ngModelChange)="repoSubFilter.set($event)"
+              >
+                <option value="ALL">{{ i18n.t().deals.repo.filterAll }} ({{ repoDealsCount() }})</option>
+                <option value="InRepo">{{ i18n.t().deals.repo.filterInRepo }} ({{ inRepoCount() }})</option>
+                <option value="Repossessed">{{ i18n.t().deals.repo.filterRepossessed }} ({{ repossessedCount() }})</option>
+                <option value="ChargedOff">{{ i18n.t().deals.repo.filterChargedOff }} ({{ chargedOffCount() }})</option>
+              </select>
+
+              <app-button
+                size="sm"
+                variant="glass"
+                color="rose"
+                icon="📊"
+                (clicked)="openReportModal('repo')"
+                [title]="selectedCount() > 0 ? ('Generar reporte de ' + selectedCount() + ' cuentas seleccionadas') : 'Generar reporte y exportar cuentas de recupero vehicular'"
+              >
+                {{ selectedCount() > 0 ? ('Reporte (' + selectedCount() + ')') : 'Reporte Repo' }}
+              </app-button>
+            </div>
+          </div>
+
+          <div class="info-banner card-panel">
+            <div class="info-banner-icon">🚨</div>
+            <div class="info-banner-content">
+              <h4>{{ i18n.t().deals.repo.title }}</h4>
+              <p>{{ i18n.t().deals.repo.description }}</p>
+            </div>
+          </div>
+
+          <div class="card-panel table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="checkbox-col">
+                    <input
+                      type="checkbox"
+                      class="select-checkbox"
+                      [checked]="isAllRepoSelected()"
+                      (change)="toggleSelectAll('repo')"
+                      title="Seleccionar / deseleccionar todas las cuentas de recupero"
+                    />
+                  </th>
+                  <th>{{ i18n.t().deals.repo.table.dealId }}</th>
+                  <th>{{ i18n.t().deals.repo.table.client }}</th>
+                  <th>{{ i18n.t().deals.repo.table.vehicleVin }}</th>
+                  <th>{{ i18n.t().deals.repo.table.dueAmount }}</th>
+                  <th>{{ i18n.t().deals.repo.table.pastDue }}</th>
+                  <th>{{ i18n.t().deals.repo.table.totalBalance }}</th>
+                  <th>{{ i18n.t().deals.repo.table.status }}</th>
+                  <th>{{ i18n.t().deals.repo.table.actions }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of filteredRepoDeals(); track d.deal_id) {
+                  <tr
+                    class="clickable-row"
+                    [class.row-selected]="selectedDealIds().has(d.deal_id)"
+                    (click)="onSelectDeal(d)"
+                  >
+                    <td class="checkbox-col" (click)="$event.stopPropagation()">
+                      <input
+                        type="checkbox"
+                        class="select-checkbox"
+                        [checked]="selectedDealIds().has(d.deal_id)"
+                        (change)="toggleSelectDeal(d.deal_id, $event)"
+                      />
+                    </td>
+                    <td><strong>#{{ d.deal_id }}</strong></td>
+
+                    <td>
+                      <div><strong>{{ d.buyer_name }}</strong></div>
+                      @if (d.phone) {
+                        <div class="sub-text font-mono">{{ d.phone }}</div>
+                      }
+                    </td>
+                    <td>
+                      <div>{{ d.vehicle_desc }}</div>
+                      @if (d.vin) {
+                        <div class="sub-text font-mono">VIN: {{ d.vin }}</div>
+                      }
+                    </td>
+                    <td class="font-bold text-danger">{{ d.due_amount | appCurrency }}</td>
+                    <td>
+                      <span class="badge badge--urgent-repo">{{ d.days_past_due }} {{ i18n.t().deals.daysPastDueBadge }}</span>
+                    </td>
+                    <td>{{ d.total_balance | appCurrency }}</td>
+                    <td>
+                      @if (d.status === 'InRepo') {
+                        <span class="badge badge--in-repo pulse-badge">{{ i18n.t().deals.repo.statusInRepo }}</span>
+                      } @else if (d.status === 'Repossessed') {
+                        <span class="badge badge--repossessed">{{ i18n.t().deals.repo.statusRepossessed }}</span>
+                      } @else if (d.status === 'ChargedOff') {
+                        <span class="badge badge--charged-off">{{ i18n.t().deals.repo.statusChargedOff }}</span>
+                      }
+                    </td>
+                    <td>
+                      <div class="row-actions" (click)="$event.stopPropagation()">
+                        @if (d.status === 'ChargedOff') {
+                          <app-button
+                            size="sm"
+                            variant="glass"
+                            color="emerald"
+                            icon="↩"
+                            (clicked)="onReactivateDeal(d)"
+                            title="Revertir castigo y reactivar contrato para continuar cobrándolo"
+                          >
+                            Reactivar
+                          </app-button>
+                        } @else {
+                          <app-button
+                            size="sm"
+                            variant="glass"
+                            color="emerald"
+                            (clicked)="onAbortRepo(d)"
+                            title="Restaurar a Cartera Activa por acuerdo de pago o regularización"
+                          >
+                            {{ i18n.t().deals.repo.restoreAction }}
+                          </app-button>
+
+                          @if (d.status === 'InRepo') {
+                            <app-button
+                              size="sm"
+                              variant="glass"
+                              color="amber"
+                              (clicked)="onConfirmRepo(d)"
+                              title="Confirmar que la unidad ingresó físicamente al lote/depósito"
+                            >
+                              {{ i18n.t().deals.repo.confirmAction }}
+                            </app-button>
+                            <app-button
+                              size="sm"
+                              variant="glass"
+                              color="rose"
+                              icon="⚠️"
+                              (clicked)="onMarkChargedOff(d)"
+                              title="Declarar cuenta incobrable y castigo contable final (Charge-Off)"
+                            >
+                              Charge-Off
+                            </app-button>
+                          } @else if (d.status === 'Repossessed') {
+                            <app-button
+                              size="sm"
+                              variant="glass"
+                              color="rose"
+                              icon="⚠️"
+                              (clicked)="onMarkChargedOff(d)"
+                              title="Declarar cuenta incobrable y castigo contable final (Charge-Off)"
+                            >
+                              Charge-Off
+                            </app-button>
+                          }
+                        }
+
+                        <app-button
+                          size="sm"
+                          variant="glass"
+                          color="slate"
+                          (clicked)="onSelectDeal(d)"
+                          title="Ver ficha técnica"
+                        >
+                          {{ i18n.t().deals.repo.viewDetails }}
+                        </app-button>
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="8" class="empty-state-cell">
+                      <div class="empty-state-box">
+                        <span class="empty-state-icon">✅</span>
+                        <h4>{{ i18n.t().deals.repo.emptyTitle }}</h4>
+                        <p>{{ i18n.t().deals.repo.emptyDesc }}</p>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- ========================================== -->
+      <!-- PESTAÑA 3: AUDITORÍA & CONCILIACIÓN       -->
+      <!-- ========================================== -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <div class="mat-tab-label-custom">
+            <span class="tab-icon">⚖️</span>
+            <span class="tab-title">{{ i18n.t().deals.tabs.audit }}</span>
+            @if (auditTotalCount() > 0) {
+              <span class="tab-badge tab-badge--warning pulse-badge">{{ auditTotalCount() }}</span>
+            } @else {
+              <span class="tab-badge tab-badge--muted">0</span>
+            }
+          </div>
+        </ng-template>
+
+        <div class="tab-body-container">
+          <div class="info-banner card-panel">
+            <div class="info-banner-icon">⚖️</div>
+            <div class="info-banner-content">
+              <h4>{{ i18n.t().deals.audit.title }}</h4>
+              <p>{{ i18n.t().deals.audit.description }}</p>
+            </div>
+            <div class="audit-banner-action">
+              <app-button
+                size="sm"
+                variant="glass"
+                color="indigo"
+                icon="📊"
+                (clicked)="openReportModal('audit')"
+                title="Generar informe oficial de discrepancias y contratos de auditoría"
+              >
+                Reporte de Auditoría
+              </app-button>
+            </div>
+          </div>
+
+
+          <!-- SECCIÓN 1: CONTRATOS EXCLUIDOS DEL CORTE -->
+          <div class="audit-section card-panel">
+            <div class="audit-section-header">
+              <div class="audit-title-wrap">
+                <h3>{{ i18n.t().deals.audit.excludedSectionTitle }}</h3>
+                <span class="badge" [class.badge--urgent-repo]="auditMissingCount() > 0" [class.badge--up-to-date]="auditMissingCount() === 0">
+                  {{ auditMissingCount() }} {{ i18n.t().deals.audit.pendingBadge }}
+                </span>
+              </div>
+              <p class="audit-subtitle">
+                {{ i18n.t().deals.audit.excludedSectionDesc }}
+              </p>
+            </div>
+
+            @if (auditMissingCount() > 0) {
+              <div class="missing-cards-grid">
+                @for (m of store.dcMissingDeals(); track m.deal_id) {
+                  <div class="missing-deal-card">
+                    <div class="missing-card-top">
+                      <div>
+                        <span class="deal-id-tag">#{{ m.deal_id }}</span>
+                        <strong class="buyer-title">{{ m.buyer_name }}</strong>
+                      </div>
+                      <span class="badge badge--urgent-repo">{{ m.days_past_due }}d mora</span>
+                    </div>
+
+                    <div class="missing-card-body">
+                      <div class="card-detail-item">
+                        <span class="label">{{ i18n.t().deals.table.vehicle }}:</span>
+                        <span class="val">{{ m.vehicle_desc }}</span>
+                      </div>
+                      <div class="card-detail-item">
+                        <span class="label">{{ i18n.t().deals.table.dueAmount }}:</span>
+                        <span class="val font-bold text-danger">{{ m.due_amount | appCurrency }}</span>
+                      </div>
+                      <div class="card-detail-item">
+                        <span class="label">{{ i18n.t().deals.table.totalBalance }}:</span>
+                        <span class="val font-bold">{{ m.total_balance | appCurrency }}</span>
+                      </div>
+                    </div>
+
+                    <div class="missing-card-actions">
+                      <app-button
+                        size="sm"
+                        variant="glass"
+                        color="emerald"
+                        (clicked)="onMarkMissingPaidOff(m)"
+                        title="Marcar contrato como cancelado/liquidado (Pay-Off)"
+                      >
+                        {{ i18n.t().deals.audit.markPaidOff }}
+                      </app-button>
+                      <app-button
+                        size="sm"
+                        variant="glass"
+                        color="rose"
+                        (clicked)="onMarkMissingRepo(m)"
+                        title="Confirmar reposición/embargo vehicular"
+                      >
+                        {{ i18n.t().deals.audit.markRepo }}
+                      </app-button>
+                      <app-button
+                        size="sm"
+                        variant="glass"
+                        color="slate"
+                        (clicked)="onDismissMissing(m)"
+                        title="Mantener activa en el sistema para seguimiento manual"
+                      >
+                        {{ i18n.t().deals.audit.keepActive }}
+                      </app-button>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="clean-audit-message">
+                <span>✅</span>
+                <p>{{ i18n.t().deals.audit.cleanExcluded }}</p>
+              </div>
+            }
+          </div>
+
+          <!-- SECCIÓN 2: DIFERENCIAS CONTABLES CON DEALERCENTER -->
+          <div class="audit-section card-panel">
+            <div class="audit-section-header">
+              <div class="audit-title-wrap">
+                <h3>{{ i18n.t().deals.audit.discrepanciesSectionTitle }}</h3>
+                <span class="badge" [class.badge--notice-3]="auditDiscrepanciesCount() > 0" [class.badge--up-to-date]="auditDiscrepanciesCount() === 0">
+                  {{ auditDiscrepanciesCount() }} {{ i18n.t().deals.audit.diffBadge }}
+                </span>
+              </div>
+              <p class="audit-subtitle">
+                {{ i18n.t().deals.audit.discrepanciesSectionDesc }}
+              </p>
+              @if (auditDiscrepanciesCount() > 0) {
+                <div class="audit-bulk-actions">
+                  @if (store.dcJustifiedDiscrepanciesCount() > 0) {
+                    <app-button
+                      size="sm"
+                      variant="glass"
+                      color="emerald"
+                      icon="🛡️"
+                      (clicked)="store.dismissAllJustifiedDiscrepancies()"
+                      title="Auto-conservar el cálculo local de todas las cuentas con pagos comprobados"
+                    >
+                      Auto-Conservar Justificadas ({{ store.dcJustifiedDiscrepanciesCount() }})
+                    </app-button>
+                  }
+                  <app-button
+                    size="sm"
+                    variant="glass"
+                    color="sky"
+                    icon="🔄"
+                    (clicked)="store.recheckDiscrepanciesWithPayments()"
+                    title="Cruzar las cuentas con la base de datos de recibos locales de inmediato"
+                  >
+                    Re-Auditar con Recibos
+                  </app-button>
+                  <app-button
+                    size="sm"
+                    variant="glass"
+                    color="amber"
+                    icon="⚡"
+                    (clicked)="store.filterOutIdenticalAmountDiscrepancies()"
+                    title="Ocultar casos donde la deuda ya coincide al centavo y solo difiere la fecha"
+                  >
+                    Depurar (Solo Deuda Real)
+                  </app-button>
+                  <app-button
+                    size="sm"
+                    variant="glass"
+                    color="indigo"
+                    icon="⚙️"
+                    (clicked)="store.calibrateAllDiscrepancies()"
+                    title="Calibrar todas las discrepancias restantes con DealerCenter"
+                  >
+                    Calibrar Todas con DealerCenter
+                  </app-button>
+                  <app-button
+                    size="sm"
+                    variant="glass"
+                    color="slate"
+                    icon="✕"
+                    (clicked)="store.dismissAllDiscrepancies()"
+                    title="Conservar el cálculo y pagos locales para todas las cuentas"
+                  >
+                    Conservar Todo Local
+                  </app-button>
+                </div>
+              }
+            </div>
+
+            @if (auditDiscrepanciesCount() > 0) {
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>{{ i18n.t().deals.table.dealId }} & {{ i18n.t().deals.table.client }}</th>
+                      <th>{{ i18n.t().deals.audit.tableSystem }}</th>
+                      <th>{{ i18n.t().deals.audit.tableDc }}</th>
+                      <th>{{ i18n.t().deals.table.actions }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (disc of store.dcDiscrepancies(); track disc.deal_id) {
+                      <tr [class.row--justified-proof]="disc.is_justified_by_local_payment">
+                        <td>
+                          <div class="deal-client-name">
+                            <strong>#{{ disc.deal_id }}</strong> — {{ disc.buyer_name }}
+                            <span
+                              class="cadence-badge"
+                              [class.cadence-badge--weekly]="disc.payment_frequency === 'WEEKLY'"
+                              [class.cadence-badge--monthly]="disc.payment_frequency === 'MONTHLY'"
+                              [class.cadence-badge--biweekly]="!disc.payment_frequency || disc.payment_frequency === 'BIWEEKLY'"
+                              [title]="'Cadencia: ' + (disc.payment_frequency || 'BIWEEKLY')"
+                            >
+                              @if (disc.payment_frequency === 'WEEKLY') {
+                                🗓️ Semanal ({{ (disc.contracted_payment || disc.imported_due_amount) | appCurrency }})
+                              } @else if (disc.payment_frequency === 'MONTHLY') {
+                                🗓️ Mensual ({{ (disc.contracted_payment || disc.imported_due_amount) | appCurrency }})
+                              } @else {
+                                🗓️ Quincenal ({{ (disc.contracted_payment || disc.imported_due_amount) | appCurrency }})
+                              }
+                            </span>
+                          </div>
+                          <div class="sub-text cadence-selector-row">
+                            <span class="cadence-selector-label">Ajustar cadencia:</span>
+                            <select
+                              class="cadence-select-inline"
+                              [value]="disc.payment_frequency || 'BIWEEKLY'"
+                              (change)="onChangeCadence(disc.deal_id, $event)"
+                              title="Cambiar frecuencia pactada de cobro en el sistema"
+                            >
+                              <option value="WEEKLY">Semanal</option>
+                              <option value="BIWEEKLY">Quincenal</option>
+                              <option value="MONTHLY">Mensual</option>
+                            </select>
+                          </div>
+                          @if (disc.is_justified_by_local_payment) {
+                            <div class="audit-proof-banner audit-proof-banner--justified">
+                              <span class="audit-proof-text">{{ disc.audit_note }}</span>
+                              @if (disc.recent_payments && disc.recent_payments.length > 0) {
+                                <div class="audit-proof-tags">
+                                  @for (p of disc.recent_payments; track p.payment_id) {
+                                    <span class="proof-tag">🧾 Pago: {{ p.amount | appCurrency }} | {{ p.payment_date | appDate }} ({{ p.payment_method }})</span>
+                                  }
+                                </div>
+                              }
+                            </div>
+                          } @else if (disc.possible_direct_dealer_payment) {
+                            <div class="audit-proof-banner audit-proof-banner--dealer-pay">
+                              <span class="audit-proof-text">{{ disc.audit_note }}</span>
+                            </div>
+                          } @else if (disc.audit_note) {
+                            <div class="audit-proof-banner audit-proof-banner--warning">
+                              <span class="audit-proof-text">{{ disc.audit_note }}</span>
+                            </div>
+                          }
+                        </td>
+                        <td>
+                          <div>{{ i18n.t().deals.dueAmountLabel }}: <strong>{{ disc.current_due_amount | appCurrency }}</strong></div>
+                          <div class="sub-text">{{ i18n.t().deals.table.daysPastDue }}: {{ disc.current_days_past_due }}d | {{ i18n.t().deals.table.dueDate }}: {{ disc.current_next_due_date | appDate }}</div>
+                        </td>
+                        <td class="diff-highlight-cell">
+                          <div>{{ i18n.t().deals.dueAmountLabel }}: <strong class="text-warning">{{ disc.imported_due_amount | appCurrency }}</strong></div>
+                          <div class="sub-text">{{ i18n.t().deals.table.daysPastDue }}: {{ disc.imported_days_past_due }}d | {{ i18n.t().deals.table.dueDate }}: {{ disc.imported_next_due_date | appDate }}</div>
+                        </td>
+                        <td>
+                          <div class="row-actions">
+                            @if (disc.is_justified_by_local_payment) {
+                              <app-button
+                                size="sm"
+                                variant="glass"
+                                color="emerald"
+                                icon="✓"
+                                (clicked)="onDismissDiscrepancy(disc)"
+                                title="Conservar cálculo local confirmado por recibo"
+                              >
+                                Conservar Cálculo Local
+                              </app-button>
+                              <app-button
+                                size="sm"
+                                variant="glass"
+                                color="slate"
+                                (clicked)="onCalibrateDiscrepancy(disc)"
+                                title="Forzar calibración con DealerCenter (anularía el efecto del pago)"
+                              >
+                                {{ i18n.t().deals.audit.calibrateAction }}
+                              </app-button>
+                            } @else if (disc.possible_direct_dealer_payment) {
+                              <app-button
+                                size="sm"
+                                variant="glass"
+                                color="indigo"
+                                icon="⚙️"
+                                (clicked)="onCalibrateDiscrepancy(disc)"
+                                title="Calibrar con DealerCenter (cobro directo registrado en concesionaria)"
+                              >
+                                Calibrar con DealerCenter
+                              </app-button>
+                              <app-button
+                                size="sm"
+                                variant="glass"
+                                color="slate"
+                                (clicked)="onDismissDiscrepancy(disc)"
+                                title="Conservar cálculo local"
+                              >
+                                {{ i18n.t().deals.audit.dismissAction }}
+                              </app-button>
+                            } @else {
+                              <app-button
+                                size="sm"
+                                variant="glass"
+                                color="indigo"
+                                (clicked)="onCalibrateDiscrepancy(disc)"
+                                title="Actualizar saldo y mora con los datos de DealerCenter"
+                              >
+                                {{ i18n.t().deals.audit.calibrateAction }}
+                              </app-button>
+                              <app-button
+                                size="sm"
+                                variant="glass"
+                                color="slate"
+                                (clicked)="onDismissDiscrepancy(disc)"
+                                title="Descartar y conservar el cálculo local"
+                              >
+                                {{ i18n.t().deals.audit.dismissAction }}
+                              </app-button>
+                            }
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <div class="clean-audit-message">
+                <span>✅</span>
+                <p>{{ i18n.t().deals.audit.cleanDiscrepancies }}</p>
+              </div>
+            }
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- ========================================== -->
+      <!-- PESTAÑA 4: CARTERA CEDIDA (BULK)          -->
+      <!-- ========================================== -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <div class="mat-tab-label-custom">
+            <span class="tab-icon">📦</span>
+            <span class="tab-title">Bulk</span>
+            <span class="tab-badge">{{ store.bulkDealsCount() }}</span>
+          </div>
+        </ng-template>
+
+        <div class="tab-body-container">
+          <app-bulk-deals></app-bulk-deals>
+        </div>
+      </mat-tab>
+
+      <!-- ========================================== -->
+      <!-- PESTAÑA 5: HISTORIAL LIQUIDADAS (PAID OFF)-->
+      <!-- ========================================== -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <div class="mat-tab-label-custom">
+            <span class="tab-icon">🏁</span>
+            <span class="tab-title">{{ i18n.t().deals.tabs.paidOff }}</span>
+            <span class="tab-badge tab-badge--neutral">{{ paidOffDealsCount() }}</span>
+          </div>
+        </ng-template>
+
+        <div class="tab-body-container">
+          <!-- Toolbar de Liquidadas e Inactivas (Búsqueda + Subfiltro) -->
+          <div class="deals-toolbar card-panel">
+            <div class="search-wrap">
+              <input
+                type="text"
+                class="search-input"
+                [placeholder]="i18n.t().deals.searchPlaceholder"
+                [ngModel]="store.searchTerm()"
+                (ngModelChange)="store.searchTerm.set($event)"
+              />
+            </div>
+            <div class="filter-controls">
+              <select
+                class="status-select"
+                [ngModel]="inactiveSubFilter()"
+                (ngModelChange)="inactiveSubFilter.set($event)"
+              >
+                <option value="ALL">Todas las inactivas ({{ paidOffDealsCount() }})</option>
+                <option value="PaidOff">✅ Liquidadas / Paid Off ({{ paidOffCount() }})</option>
+                <option value="Cancelled">❌ Canceladas ({{ cancelledCount() }})</option>
+              </select>
+
+              <app-button
+                size="sm"
+                variant="glass"
+                color="indigo"
+                icon="📊"
+                (clicked)="openReportModal('paidoff')"
+                [title]="selectedCount() > 0 ? ('Generar reporte de ' + selectedCount() + ' cuentas seleccionadas') : 'Generar reporte y exportar historial de cuentas liquidadas'"
+              >
+                {{ selectedCount() > 0 ? ('Reporte (' + selectedCount() + ')') : 'Reporte' }}
+              </app-button>
+            </div>
+          </div>
+
+          <div class="info-banner card-panel">
+            <div class="info-banner-icon">🏁</div>
+            <div class="info-banner-content">
+              <h4>{{ i18n.t().deals.paidOff.title }}</h4>
+              <p>{{ i18n.t().deals.paidOff.description }}</p>
+            </div>
+          </div>
+
+          <div class="card-panel table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="checkbox-col">
+                    <input
+                      type="checkbox"
+                      class="select-checkbox"
+                      [checked]="isAllPaidOffSelected()"
+                      (change)="toggleSelectAll('paidoff')"
+                      title="Seleccionar / deseleccionar todas las cuentas liquidadas"
+                    />
+                  </th>
+                  <th>{{ i18n.t().deals.paidOff.table.dealId }}</th>
+                  <th>{{ i18n.t().deals.paidOff.table.client }}</th>
+                  <th>{{ i18n.t().deals.paidOff.table.vehicleVin }}</th>
+                  <th>{{ i18n.t().deals.paidOff.table.contracted }}</th>
+                  <th>{{ i18n.t().deals.paidOff.table.remaining }}</th>
+                  <th>{{ i18n.t().deals.paidOff.table.status }}</th>
+                  <th>{{ i18n.t().deals.paidOff.table.actions }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of filteredPaidOffDeals(); track d.deal_id) {
+                  <tr
+                    class="clickable-row"
+                    [class.row-selected]="selectedDealIds().has(d.deal_id)"
+                    (click)="onSelectDeal(d)"
+                  >
+                    <td class="checkbox-col" (click)="$event.stopPropagation()">
+                      <input
+                        type="checkbox"
+                        class="select-checkbox"
+                        [checked]="selectedDealIds().has(d.deal_id)"
+                        (change)="toggleSelectDeal(d.deal_id, $event)"
+                      />
+                    </td>
+                    <td><strong>#{{ d.deal_id }}</strong></td>
+
+                    <td>{{ d.buyer_name }}</td>
+                    <td>
+                      <div>{{ d.vehicle_desc }}</div>
+                      @if (d.vin) {
+                        <div class="sub-text font-mono">VIN: {{ d.vin }}</div>
+                      }
+                    </td>
+                    <td>{{ d.contracted_payment | appCurrency }}</td>
+                    <td class="font-bold" [class.text-success]="d.status === 'PaidOff'">
+                      {{ d.status === 'PaidOff' ? '$0.00' : (d.total_balance | appCurrency) }}
+                    </td>
+                    <td>
+                      @if (d.status === 'PaidOff') {
+                        <span class="badge badge--paid-off">✅ {{ i18n.t().deals.statusPaidOff }}</span>
+                      } @else if (d.status === 'Cancelled') {
+                        <span class="badge badge--cancelled">❌ CANCELADA</span>
+                      }
+                    </td>
+                    <td>
+                      <div class="row-actions" (click)="$event.stopPropagation()">
+                        <app-button
+                          size="sm"
+                          variant="glass"
+                          color="slate"
+                          (clicked)="onSelectDeal(d)"
+                          title="Ver historial completo y estado de cuenta"
+                        >
+                          {{ i18n.t().dashboard.viewDetails }}
+                        </app-button>
+                        <app-button
+                          size="sm"
+                          variant="glass"
+                          [color]="d.status === 'PaidOff' ? 'rose' : 'emerald'"
+                          icon="↩"
+                          (clicked)="onReactivateDeal(d, $event)"
+                          [title]="d.status === 'PaidOff' ? 'Revertir liquidación (Pay-Off) y reactivar cuenta' : 'Reactivar contrato en el sistema'"
+                        >
+                          {{ d.status === 'PaidOff' ? 'Revertir' : 'Reactivar' }}
+                        </app-button>
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="7" class="empty-state-cell">
+                      <div class="empty-state-box">
+                        <span class="empty-state-icon">📋</span>
+                        <h4>{{ i18n.t().deals.paidOff.emptyTitle }}</h4>
+                        <p>{{ i18n.t().deals.paidOff.emptyDesc }}</p>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  } @else {
+    <!-- Detalle Exhaustivo de la Cuenta Seleccionada -->
+    @if (store.selectedDeal(); as deal) {
+      <app-deal-detail [deal]="deal" (back)="onBackToList()"></app-deal-detail>
+    }
+  }
+
+  <!-- Modal de Configuración y Generación de Reportes Personalizados -->
+  @if (isReportModalOpen()) {
+    <app-report-modal
+      [tab]="reportTargetTab()"
+      [selectedDeals]="selectedDealsList()"
+      [allDeals]="
+        reportTargetTab() === 'active'
+          ? filteredActiveDeals()
+          : reportTargetTab() === 'repo'
+          ? filteredRepoDeals()
+          : reportTargetTab() === 'bulk'
+          ? filteredBulkDeals()
+          : reportTargetTab() === 'paidoff'
+          ? filteredPaidOffDeals()
+          : store.deals()
+      "
+      [discrepancies]="store.dcDiscrepancies()"
+      [missingDeals]="store.dcMissingDeals()"
+      (close)="closeReportModal()"
+    ></app-report-modal>
+  }
+</div>
+
+

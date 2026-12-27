@@ -1,0 +1,611 @@
+<header class="app-header">
+  <div class="app-header__branding">
+    <div class="app-header__logo-container">
+      <img src="assets/logo.jpg" alt="Fernis Garage Logo" class="app-header__logo-img" />
+    </div>
+    <div>
+      <h1 class="app-header__title">{{ i18n.t().appName }}</h1>
+      <span class="app-header__subtitle">{{ i18n.t().dealershipSubtitle }}</span>
+    </div>
+    <div class="official-license-badge">
+      <span class="official-badge-dot"></span>
+      <span class="official-badge-text">v1.3.0</span>
+    </div>
+  </div>
+
+  <div class="app-header__actions">
+    <!-- Botón de Bloqueo Rápido de Sesión (si el login está activado) -->
+    @if (auth.isAuthEnabled()) {
+      <button
+        type="button"
+        class="btn-quick-lock"
+        (click)="onLockApp()"
+        title="Bloquear sesión de la aplicación"
+      >
+        <span class="quick-lock-icon">🔒</span>
+        <span class="quick-lock-user">{{ auth.currentUsername() || 'admin' }}</span>
+        <span class="quick-lock-tag">Bloquear</span>
+      </button>
+    }
+
+    <!-- Selector de Idioma Segmentado -->
+    <div class="lang-switch">
+      <button
+        type="button"
+        class="lang-switch__btn"
+        [class.lang-switch__btn--active]="i18n.currentLang() === 'es'"
+        (click)="i18n.setLanguage('es')"
+        title="Español (Argentina: DD/MM/AAAA, 1.250,00)"
+      >
+        🇦🇷 Español
+      </button>
+      <button
+        type="button"
+        class="lang-switch__btn"
+        [class.lang-switch__btn--active]="i18n.currentLang() === 'en'"
+        (click)="i18n.setLanguage('en')"
+        title="English (US: MM/DD/YYYY, 1,250.00)"
+      >
+        🇺🇸 English
+      </button>
+    </div>
+
+    <!-- Botón de Configuración del Sistema (Trigger directo al diálogo) -->
+    <button
+      type="button"
+      class="app-header__gear-btn"
+      [class.app-header__gear-btn--active]="isSettingsModalOpen()"
+      (click)="openSettingsModal()"
+      [title]="i18n.currentLang() === 'es' ? 'Configuración del sistema' : 'System settings'"
+    >
+      <span class="gear-icon">⚙️</span>
+    </button>
+  </div>
+</header>
+
+<!-- CENTRO DE AJUSTES Y CONFIGURACIÓN INTEGRAL (Modal Moderno Multi-Categoría) -->
+@if (isSettingsModalOpen()) {
+  <div class="modal-backdrop" (click)="closeSettingsModal()">
+    <div
+      class="modal-card modal-card--settings-center"
+      [class.modal-card--settings-wide]="activeSettingsCategory() === 'notices'"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Cabecera del Centro de Ajustes -->
+      <div class="settings-center__header">
+        <div class="settings-center__header-title">
+          <span class="settings-header-icon">⚙️</span>
+          <div>
+            <h3>Configuración del Sistema</h3>
+            <span class="settings-header-sub">BHPH Collections Manager • v1.3.0</span>
+          </div>
+        </div>
+        <button type="button" class="btn-close" (click)="closeSettingsModal()" [disabled]="isSecuritySubmitting()">✕</button>
+      </div>
+
+      <!-- Cuerpo con Navegación Lateral y Panel de Contenido -->
+      <div class="settings-center__body">
+        <!-- Barra de Navegación Lateral (Tabs) -->
+        <aside class="settings-center__sidebar">
+          <button
+            type="button"
+            class="sidebar-nav-btn"
+            [class.sidebar-nav-btn--active]="activeSettingsCategory() === 'appearance'"
+            (click)="activeSettingsCategory.set('appearance')"
+          >
+            <span class="nav-btn__icon">🎨</span>
+            <span class="nav-btn__label">Apariencia & General</span>
+          </button>
+
+          <button
+            type="button"
+            class="sidebar-nav-btn"
+            [class.sidebar-nav-btn--active]="activeSettingsCategory() === 'security'"
+            (click)="activeSettingsCategory.set('security')"
+          >
+            <span class="nav-btn__icon">🔐</span>
+            <span class="nav-btn__label">Seguridad & Acceso</span>
+          </button>
+
+          <button
+            type="button"
+            class="sidebar-nav-btn"
+            [class.sidebar-nav-btn--active]="activeSettingsCategory() === 'database'"
+            (click)="activeSettingsCategory.set('database')"
+          >
+            <span class="nav-btn__icon">💾</span>
+            <span class="nav-btn__label">Base de Datos & Vault</span>
+          </button>
+
+          <button
+            type="button"
+            class="sidebar-nav-btn"
+            [class.sidebar-nav-btn--active]="activeSettingsCategory() === 'notices'"
+            (click)="activeSettingsCategory.set('notices')"
+          >
+            <span class="nav-btn__icon">📨</span>
+            <span class="nav-btn__label">Notices &amp; Mensajes</span>
+          </button>
+
+          <button
+            type="button"
+            class="sidebar-nav-btn"
+            [class.sidebar-nav-btn--active]="activeSettingsCategory() === 'about'"
+            (click)="activeSettingsCategory.set('about')"
+          >
+            <span class="nav-btn__icon">ℹ️</span>
+            <span class="nav-btn__label">Acerca de</span>
+          </button>
+        </aside>
+
+        <!-- Contenido Dinámico por Categoría -->
+        <section class="settings-center__content">
+          <!-- CATEGORÍA 1: APARIENCIA & GENERAL -->
+          @if (activeSettingsCategory() === 'appearance') {
+            <div class="settings-panel">
+              <h4 class="panel-title">🎨 Apariencia Visual</h4>
+              <p class="panel-description">Personalizá el tema visual y la presentación de la interfaz.</p>
+
+              <div class="theme-picker-grid">
+                <button
+                  type="button"
+                  class="theme-card"
+                  [class.theme-card--selected]="!theme.isDarkMode()"
+                  (click)="!theme.isDarkMode() ? null : onToggleTheme()"
+                >
+                  <div class="theme-card__preview theme-card__preview--light">
+                    <div class="preview-bar"></div>
+                    <div class="preview-box"></div>
+                  </div>
+                  <div class="theme-card__info">
+                    <span class="theme-card__name">☀️ Modo Claro</span>
+                    <small>Fondo blanco y contrastes diurnos</small>
+                  </div>
+                  @if (!theme.isDarkMode()) {
+                    <span class="theme-card__check">✓ Activo</span>
+                  }
+                </button>
+
+                <button
+                  type="button"
+                  class="theme-card"
+                  [class.theme-card--selected]="theme.isDarkMode()"
+                  (click)="theme.isDarkMode() ? null : onToggleTheme()"
+                >
+                  <div class="theme-card__preview theme-card__preview--dark">
+                    <div class="preview-bar"></div>
+                    <div class="preview-box"></div>
+                  </div>
+                  <div class="theme-card__info">
+                    <span class="theme-card__name">🌙 Modo Oscuro</span>
+                    <small>Tonos oscuros de alta concentración</small>
+                  </div>
+                  @if (theme.isDarkMode()) {
+                    <span class="theme-card__check">✓ Activo</span>
+                  }
+                </button>
+              </div>
+
+              <div class="settings-divider"></div>
+
+              <h4 class="panel-title">🌐 Idioma y Formatos Regionales</h4>
+              <p class="panel-description">Definí las convenciones numéricas y de fechas para toda la aplicación.</p>
+
+              <div class="lang-picker-grid">
+                <button
+                  type="button"
+                  class="lang-card"
+                  [class.lang-card--selected]="i18n.currentLang() === 'es'"
+                  (click)="i18n.setLanguage('es')"
+                >
+                  <span class="lang-flag">🇦🇷</span>
+                  <div class="lang-card__details">
+                    <strong>Español (Argentina)</strong>
+                    <small>Fechas: DD/MM/AAAA • Moneda: $1.250,00</small>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  class="lang-card"
+                  [class.lang-card--selected]="i18n.currentLang() === 'en'"
+                  (click)="i18n.setLanguage('en')"
+                >
+                  <span class="lang-flag">🇺🇸</span>
+                  <div class="lang-card__details">
+                    <strong>English (United States)</strong>
+                    <small>Dates: MM/DD/YYYY • Currency: $1,250.00</small>
+                  </div>
+                </button>
+              </div>
+            </div>
+          }
+
+          <!-- CATEGORÍA 2: SEGURIDAD & ACCESO -->
+          @if (activeSettingsCategory() === 'security') {
+            <div class="settings-panel">
+              <h4 class="panel-title">🔐 Control de Acceso y Credenciales</h4>
+              <p class="panel-description">Gestioná el bloqueo de la aplicación y la protección de arranque.</p>
+
+              <div class="security-status-banner" [class.security-status-banner--active]="auth.isAuthEnabled()">
+                <span class="status-banner__icon">{{ auth.isAuthEnabled() ? '🛡️' : '🔓' }}</span>
+                <div class="status-banner__info">
+                  <strong>{{ auth.isAuthEnabled() ? 'Control de acceso activado' : 'Acceso libre por defecto' }}</strong>
+                  <p>
+                    {{ auth.isAuthEnabled() 
+                      ? ('Sesión protegida para "' + (auth.currentUsername() || 'admin') + '". Se requerirá contraseña en cada inicio.')
+                      : 'La aplicación inicia sin solicitar credenciales. Podés configurar un usuario y contraseña para restringir el acceso.' }}
+                  </p>
+                </div>
+                @if (auth.isAuthEnabled()) {
+                  <button type="button" class="btn-lock-action" (click)="onLockApp()">
+                    🔒 Bloquear Ahora
+                  </button>
+                }
+              </div>
+
+              @if (!auth.isAuthEnabled()) {
+                <div class="security-form-box">
+                  <h5 class="form-box__title">Crear Credenciales de Administrador</h5>
+                  <div class="form-group-security">
+                    <label class="form-label-sec">Nombre de Usuario</label>
+                    <input
+                      type="text"
+                      class="form-input-sec"
+                      [ngModel]="setupUser()"
+                      (ngModelChange)="setupUser.set($event)"
+                      placeholder="Ej. admin"
+                    />
+                  </div>
+                  <div class="form-group-security">
+                    <label class="form-label-sec">Contraseña (mínimo 4 caracteres)</label>
+                    <input
+                      type="password"
+                      class="form-input-sec"
+                      [ngModel]="setupPass()"
+                      (ngModelChange)="setupPass.set($event)"
+                      placeholder="Contraseña segura"
+                    />
+                  </div>
+                  <div class="form-group-security">
+                    <label class="form-label-sec">Confirmar Contraseña</label>
+                    <input
+                      type="password"
+                      class="form-input-sec"
+                      [ngModel]="setupPassConfirm()"
+                      (ngModelChange)="setupPassConfirm.set($event)"
+                      placeholder="Repetí la contraseña"
+                    />
+                  </div>
+
+                  <div class="security-actions">
+                    <button
+                      type="button"
+                      class="btn-sec-primary"
+                      [disabled]="isSecuritySubmitting() || !setupPass().trim()"
+                      (click)="onSetupAuth()"
+                    >
+                      {{ isSecuritySubmitting() ? 'Guardando...' : '🛡️ Activar Protección de Acceso' }}
+                    </button>
+                  </div>
+                </div>
+              } @else {
+                <div class="security-tabs-nav">
+                  <button
+                    type="button"
+                    class="security-tab-btn"
+                    [class.security-tab-btn--active]="securityTab() === 'change'"
+                    (click)="securityTab.set('change')"
+                  >
+                    🔑 Modificar Credenciales
+                  </button>
+                  <button
+                    type="button"
+                    class="security-tab-btn security-tab-btn--danger"
+                    [class.security-tab-btn--active]="securityTab() === 'disable'"
+                    (click)="securityTab.set('disable')"
+                  >
+                    🔓 Desactivar Protección
+                  </button>
+                  <button
+                    type="button"
+                    class="security-tab-btn"
+                    style="margin-left: auto;"
+                    (click)="onLockApp()"
+                    title="Cerrar sesión actual y bloquear la app"
+                  >
+                    🔒 Bloquear Sesión
+                  </button>
+                </div>
+
+                @if (securityTab() === 'change') {
+                  <div class="security-form-box">
+                    <div class="form-group-security">
+                      <label class="form-label-sec">Contraseña Actual</label>
+                      <input
+                        type="password"
+                        class="form-input-sec"
+                        [ngModel]="changeCurrentPass()"
+                        (ngModelChange)="changeCurrentPass.set($event)"
+                        placeholder="Tu contraseña actual"
+                      />
+                    </div>
+                    <div class="form-group-security">
+                      <label class="form-label-sec">Nuevo Usuario</label>
+                      <input
+                        type="text"
+                        class="form-input-sec"
+                        [ngModel]="changeNewUser()"
+                        (ngModelChange)="changeNewUser.set($event)"
+                        placeholder="Usuario"
+                      />
+                    </div>
+                    <div class="form-group-security">
+                      <label class="form-label-sec">Nueva Contraseña</label>
+                      <input
+                        type="password"
+                        class="form-input-sec"
+                        [ngModel]="changeNewPass()"
+                        (ngModelChange)="changeNewPass.set($event)"
+                        placeholder="Nueva contraseña"
+                      />
+                    </div>
+                    <div class="form-group-security">
+                      <label class="form-label-sec">Confirmar Nueva Contraseña</label>
+                      <input
+                        type="password"
+                        class="form-input-sec"
+                        [ngModel]="changeNewPassConfirm()"
+                        (ngModelChange)="changeNewPassConfirm.set($event)"
+                        placeholder="Repetí la nueva contraseña"
+                      />
+                    </div>
+
+                    <div class="security-actions">
+                      <button
+                        type="button"
+                        class="btn-sec-primary"
+                        [disabled]="isSecuritySubmitting() || !changeCurrentPass().trim() || !changeNewPass().trim()"
+                        (click)="onChangeCredentials()"
+                      >
+                        {{ isSecuritySubmitting() ? 'Actualizando...' : '💾 Actualizar Credenciales' }}
+                      </button>
+                    </div>
+                  </div>
+                } @else if (securityTab() === 'disable') {
+                  <div class="security-form-box security-form-box--warning">
+                    <p class="disable-warning-text">
+                      ⚠️ Al desactivar la protección, la aplicación volverá al modo de <strong>libre acceso</strong> y no solicitará credenciales al iniciar.
+                    </p>
+                    <div class="form-group-security">
+                      <label class="form-label-sec">Ingresá tu contraseña actual para confirmar:</label>
+                      <input
+                        type="password"
+                        class="form-input-sec"
+                        [ngModel]="disableCurrentPass()"
+                        (ngModelChange)="disableCurrentPass.set($event)"
+                        placeholder="Contraseña actual"
+                      />
+                    </div>
+
+                    <div class="security-actions">
+                      <button
+                        type="button"
+                        class="btn-sec-danger"
+                        [disabled]="isSecuritySubmitting() || !disableCurrentPass().trim()"
+                        (click)="onDisableAuth()"
+                      >
+                        {{ isSecuritySubmitting() ? 'Desactivando...' : '🔓 Desactivar Protección (Acceso Libre)' }}
+                      </button>
+                    </div>
+                  </div>
+                }
+              }
+
+              <div class="security-crypto-footer">
+                <small>
+                  🔒 <strong>Cifrado At-Rest Permanente:</strong> La base de datos siempre reside cifrada en disco con AES-256-GCM y hashing Argon2id (OWASP A07 & ISO 27001).
+                </small>
+              </div>
+            </div>
+          }
+
+          <!-- CATEGORÍA 3: BASE DE DATOS & VAULT -->
+          @if (activeSettingsCategory() === 'database') {
+            <div class="settings-panel">
+              <h4 class="panel-title">💾 Gestión de Base de Datos & Cifrado</h4>
+              <p class="panel-description">Herramientas de respaldo, sincronización y mantenimiento de datos.</p>
+
+              <div class="db-action-card">
+                <div class="db-action-card__info">
+                  <strong>📦 Copia de Respaldo Local (Backup)</strong>
+                  <p>Generá una copia online atómica de toda la cartera, contratos y transacciones.</p>
+                </div>
+                <button type="button" class="btn-sec-primary" (click)="onCreateBackup()">
+                  💾 Generar Backup
+                </button>
+              </div>
+
+              <div class="db-action-card">
+                <div class="db-action-card__info">
+                  <strong>🌐 Exportar Paquete Completo (.ZIP)</strong>
+                  <p>Empaqueta en un único archivo la base de datos íntegra y las capturas de comprobantes para resguardo externo o migración Cloud.</p>
+                </div>
+                <button
+                  type="button"
+                  class="btn-sec-primary"
+                  [disabled]="isExportingPackage()"
+                  (click)="onExportFullPackage()"
+                >
+                  {{ isExportingPackage() ? '⏳ Exportando...' : '📤 Exportar Paquete' }}
+                </button>
+              </div>
+
+              <div class="db-action-card">
+                <div class="db-action-card__info">
+                  <strong>🔐 Contenedor Cifrado en Reposo (bhph.vault)</strong>
+                  <p>Forzá el vaciado del log WAL y la sincronización del contenedor cifrado AES-256 en disco.</p>
+                </div>
+                <button
+                  type="button"
+                  class="btn-sec-secondary"
+                  [disabled]="isSyncingVault()"
+                  (click)="onSyncVaultNow()"
+                >
+                  {{ isSyncingVault() ? 'Sincronizando...' : '🔄 Sincronizar Vault' }}
+                </button>
+              </div>
+
+              <div class="settings-divider"></div>
+
+              <h4 class="panel-title text-danger">⚠️ Zona de Seguridad Operativa</h4>
+              <p class="panel-description">Acciones destructivas para reinicio de agencia o ingesta limpia.</p>
+
+              <div class="db-action-card db-action-card--danger">
+                <div class="db-action-card__info">
+                  <strong class="text-danger">🗑️ Vaciar Base de Datos / Reinicio de Fábrica</strong>
+                  <p>Elimina todas las transacciones, contratos, pagos y avisos para comenzar desde cero con nuevos archivos.</p>
+                </div>
+                <button type="button" class="btn-sec-danger" (click)="openResetModal()">
+                  🗑️ Abrir Reinicio
+                </button>
+              </div>
+            </div>
+          }
+
+          <!-- CATEGORÍA: NOTICES (días por nivel y textos de mensajes) -->
+          @if (activeSettingsCategory() === 'notices') {
+            <app-notice-settings></app-notice-settings>
+          }
+
+          <!-- CATEGORÍA 4: ACERCA DE -->
+          @if (activeSettingsCategory() === 'about') {
+            <div class="settings-panel settings-panel--about">
+              <div class="about-hero">
+                <div class="about-hero__logo-box">
+                  <img src="assets/logo.jpg" alt="Logo BHPH" class="about-hero__logo" />
+                </div>
+                <div class="about-hero__text">
+                  <h3 class="about-hero__title">BHPH Collections Manager</h3>
+                  <span class="about-hero__version">v1.3.0</span>
+                </div>
+              </div>
+
+              <div class="settings-divider"></div>
+
+              <h4 class="panel-title">Información del Software</h4>
+              <p class="panel-description">Ficha técnica y desarrollo del sistema.</p>
+
+              <div class="dev-credits-card">
+                <div class="dev-item">
+                  <span class="dev-item__label">Desarrollo:</span>
+                  <div class="dev-brand">
+                    <img src="assets/wolftei-logo.png" alt="WolfTeI Logo" class="dev-brand__logo" />
+                    <strong class="dev-brand__name">WolfTeI</strong>
+                  </div>
+                </div>
+                <div class="dev-item">
+                  <span class="dev-item__label">Contacto:</span>
+                  <a href="mailto:info@wolftei.com.ar" class="dev-item__link">
+                    info@wolftei.com.ar
+                  </a>
+                </div>
+                <div class="dev-item">
+                  <span class="dev-item__label">Sitio Web:</span>
+                  <a href="https://wolftei.com.ar" target="_blank" rel="noopener noreferrer" class="dev-item__link">
+                    wolftei.com.ar
+                  </a>
+                </div>
+                <div class="dev-item">
+                  <span class="dev-item__label">Versión:</span>
+                  <span class="dev-item__val">1.3.0</span>
+                </div>
+                <div class="dev-item">
+                  <span class="dev-item__label">Tecnologías del Core:</span>
+                  <span class="dev-item__val">Rust (Tauri v2) • SQLite Embebido • Angular v22</span>
+                </div>
+                <div class="dev-item">
+                  <span class="dev-item__label">Criptografía & Ciberseguridad:</span>
+                  <span class="dev-item__val">AES-256-GCM (At-Rest) • Argon2id (OWASP A07)</span>
+                </div>
+              </div>
+            </div>
+          }
+        </section>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal de Advertencia Operativa: Vaciado de Base de Datos -->
+@if (isResetModalOpen()) {
+  <div class="modal-backdrop" (click)="closeResetModal()">
+    <div class="modal-card modal-card--warning" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-header-title">
+          <span class="warning-icon">🛡️</span>
+          <h3>{{ i18n.currentLang() === 'es' ? 'Mantenimiento y Reinicio de Fábrica' : 'System Maintenance & Factory Reset' }}</h3>
+        </div>
+        <button type="button" class="btn-close" (click)="closeResetModal()" [disabled]="isResetting()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="security-warning-box">
+          <div class="warning-title">⚠️ {{ i18n.currentLang() === 'es' ? 'ZONA DE SEGURIDAD OPERATIVA' : 'OPERATIONAL SECURITY ZONE' }}</div>
+          <p>
+            {{ i18n.currentLang() === 'es' 
+              ? 'Esta acción vaciará por completo todas las transacciones bancarias, pagos locales, contratos y avisos para dejar el sistema en estado 100% limpio (listo para iniciar una ingesta limpia desde tus archivos).'
+              : 'This action will completely wipe all bank transactions, local payments, deals and notices to leave the system 100% clean (ready to start a fresh import from your files).' }}
+          </p>
+          <p class="warning-highlight">
+            {{ i18n.currentLang() === 'es'
+              ? 'Los datos borrados NO se pueden recuperar mediante esta interfaz.'
+              : 'Deleted data CANNOT be recovered through this interface.' }}
+          </p>
+        </div>
+
+        <div class="form-group" style="margin-top: 1rem;">
+          <label style="font-size: 0.85rem; font-weight: 600; color: var(--app-text-secondary, #475569); display: block; margin-bottom: 0.4rem;">
+            {{ i18n.currentLang() === 'es'
+              ? 'Para confirmar la eliminación total, escribí "VACIAR" a continuación:'
+              : 'To confirm total wipe, type "VACIAR" below:' }}
+          </label>
+          <input
+            type="text"
+            class="input-control"
+            style="width: 100%; border: 1.5px solid #ef4444; font-weight: bold; letter-spacing: 1px; color: #dc2626; text-transform: uppercase;"
+            placeholder="VACIAR"
+            [ngModel]="resetConfirmInput()"
+            (ngModelChange)="resetConfirmInput.set($event)"
+            autocomplete="off"
+            [disabled]="isResetting()"
+          />
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="closeResetModal()"
+          [disabled]="isResetting()"
+        >
+          {{ i18n.currentLang() === 'es' ? 'Cancelar' : 'Cancel' }}
+        </button>
+        <button
+          type="button"
+          class="btn-danger"
+          style="background: #dc2626; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer;"
+          [disabled]="!canConfirmReset() || isResetting()"
+          (click)="onConfirmResetDatabase()"
+        >
+          @if (isResetting()) {
+            ⏳ {{ i18n.currentLang() === 'es' ? 'Vaciando base de datos...' : 'Wiping database...' }}
+          } @else {
+            🗑️ {{ i18n.currentLang() === 'es' ? 'Confirmar Vaciar Base de Datos' : 'Confirm Wipe Database' }}
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

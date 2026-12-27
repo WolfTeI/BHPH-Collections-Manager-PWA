@@ -1,0 +1,225 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+  <div class="modal-card">
+    <!-- Encabezado del Modal -->
+    <div class="modal-header">
+      <div class="modal-header__title">
+        <span class="header-icon">📑</span>
+        <div>
+          <h3>{{ i18n.currentLang() === 'es' ? 'Reporte Individual de Estado de Cuenta' : 'Customer Account Statement Report' }}</h3>
+          <p class="subtitle">
+            Deal #{{ deal.deal_id }} — {{ deal.buyer_name }} ({{ deal.vehicle_desc }})
+          </p>
+        </div>
+      </div>
+      <button class="close-btn" (click)="close.emit()" title="Cerrar modal">✕</button>
+    </div>
+
+    <!-- Cuerpo del Modal -->
+    <div class="modal-body">
+      <!-- 1. Formato de Exportación -->
+      <div class="form-section">
+        <label class="section-label">
+          {{ i18n.currentLang() === 'es' ? '1. Formato de Descarga' : '1. Export Format' }}
+        </label>
+        <div class="format-cards">
+          <div
+            class="format-card"
+            [class.active]="exportFormat() === 'pdf'"
+            (click)="exportFormat.set('pdf')"
+          >
+            <span class="format-icon">📄</span>
+            <div class="format-text">
+              <strong>{{ i18n.currentLang() === 'es' ? 'PDF Oficial de Cuenta' : 'Official Statement PDF' }}</strong>
+              <small>{{ i18n.currentLang() === 'es' ? 'Documento con membrete, métricas, score y tablas detalladas' : 'Branded document with metrics, score and tables' }}</small>
+            </div>
+          </div>
+
+          <div
+            class="format-card"
+            [class.active]="exportFormat() === 'csv'"
+            (click)="exportFormat.set('csv')"
+          >
+            <span class="format-icon">📈</span>
+            <div class="format-text">
+              <strong>{{ i18n.currentLang() === 'es' ? 'Planilla CSV / Excel' : 'CSV / Excel Spreadsheet' }}</strong>
+              <small>{{ i18n.currentLang() === 'es' ? 'Datos estructurados en UTF-8 BOM para cruces contables' : 'Structured UTF-8 data ready for Excel & accounting audit' }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Secciones a Incluir en el Reporte -->
+      <div class="form-section">
+        <div class="section-header-row">
+          <label class="section-label">
+            {{ i18n.currentLang() === 'es' ? '2. Secciones a Incluir en el Informe' : '2. Report Sections' }}
+          </label>
+          <span class="section-hint">
+            {{ i18n.currentLang() === 'es' ? 'Marcá los bloques que deseás emitir' : 'Select blocks to output' }}
+          </span>
+        </div>
+
+        <div class="sections-grid">
+          <!-- Score Crediticio -->
+          <label class="section-check-card" [class.checked]="includeCreditScore()">
+            <input
+              type="checkbox"
+              [ngModel]="includeCreditScore()"
+              (ngModelChange)="includeCreditScore.set($event)"
+            />
+            <div class="check-card-content">
+              <div class="check-card-title">
+                <span class="item-icon">⭐</span>
+                <strong>{{ i18n.currentLang() === 'es' ? 'Score Crediticio & Reputación' : 'Credit Score & Reputation' }}</strong>
+              </div>
+              <span class="check-card-desc">
+                {{ deal.reputation_score }}/100 · {{ deal.reputation_tier }} · {{ deal.grace_days }}d {{ i18n.currentLang() === 'es' ? 'gracia' : 'grace' }}
+              </span>
+            </div>
+          </label>
+
+          <!-- Resumen Financiero -->
+          <label class="section-check-card" [class.checked]="includeFinancialSummary()">
+            <input
+              type="checkbox"
+              [ngModel]="includeFinancialSummary()"
+              (ngModelChange)="includeFinancialSummary.set($event)"
+            />
+            <div class="check-card-content">
+              <div class="check-card-title">
+                <span class="item-icon">💰</span>
+                <strong>{{ i18n.currentLang() === 'es' ? 'Resumen Financiero & Saldos' : 'Financial Summary & Balances' }}</strong>
+              </div>
+              <span class="check-card-desc">
+                {{ i18n.currentLang() === 'es' ? 'Saldo total, cuota, vencimiento y desglose capital/interés' : 'Total balance, payment, due date and balance breakdown' }}
+              </span>
+            </div>
+          </label>
+
+          <!-- Historial de Pagos -->
+          <label class="section-check-card" [class.checked]="includePaymentHistory()">
+            <input
+              type="checkbox"
+              [ngModel]="includePaymentHistory()"
+              (ngModelChange)="includePaymentHistory.set($event)"
+            />
+            <div class="check-card-content">
+              <div class="check-card-title">
+                <span class="item-icon">💳</span>
+                <strong>{{ i18n.currentLang() === 'es' ? 'Historial de Pagos Aplicados' : 'Applied Payment History' }}</strong>
+              </div>
+              <span class="check-card-desc">
+                {{ payments.length }} {{ i18n.currentLang() === 'es' ? 'pagos registrados con método y recibo' : 'payments recorded with method & receipt' }}
+              </span>
+            </div>
+          </label>
+
+          <!-- Cronograma PUP -->
+          <label class="section-check-card" [class.checked]="includePupSchedule()">
+            <input
+              type="checkbox"
+              [ngModel]="includePupSchedule()"
+              (ngModelChange)="includePupSchedule.set($event)"
+            />
+            <div class="check-card-content">
+              <div class="check-card-title">
+                <span class="item-icon">📅</span>
+                <strong>{{ i18n.currentLang() === 'es' ? 'Cronograma de Enganche (PUP)' : 'Deferred Down Payment (PUP)' }}</strong>
+              </div>
+              <span class="check-card-desc">
+                {{ schedule.length }} {{ i18n.currentLang() === 'es' ? 'cuotas diferidas y desglose de placas' : 'installments & tag fee breakdown' }}
+              </span>
+            </div>
+          </label>
+
+          <!-- Póliza de Seguro -->
+          <label class="section-check-card" [class.checked]="includeInsurance()">
+            <input
+              type="checkbox"
+              [ngModel]="includeInsurance()"
+              (ngModelChange)="includeInsurance.set($event)"
+            />
+            <div class="check-card-content">
+              <div class="check-card-title">
+                <span class="item-icon">🛡️</span>
+                <strong>{{ i18n.currentLang() === 'es' ? 'Seguro Automotriz & Póliza' : 'Auto Insurance & Policy' }}</strong>
+              </div>
+              <span class="check-card-desc">
+                {{ deal.insurance_company || (i18n.currentLang() === 'es' ? 'Sin registrar' : 'Not registered') }} · {{ deal.insurance_status || 'Active' }}
+              </span>
+            </div>
+          </label>
+
+          <!-- Liquidación Total Payoff -->
+          <label class="section-check-card" [class.checked]="includePayoffQuote()">
+            <input
+              type="checkbox"
+              [ngModel]="includePayoffQuote()"
+              (ngModelChange)="includePayoffQuote.set($event)"
+            />
+            <div class="check-card-content">
+              <div class="check-card-title">
+                <span class="item-icon">⚖️</span>
+                <strong>{{ i18n.currentLang() === 'es' ? 'Proyección de Liquidación (Pay-Off)' : 'Early Pay-Off Projection' }}</strong>
+              </div>
+              <span class="check-card-desc">
+                {{ i18n.currentLang() === 'es' ? 'Cancelación al 100% con bonificación de intereses futuros' : '100% payoff quote with unearned interest discount' }}
+              </span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- 3. Título Personalizado del Documento -->
+      <div class="form-section">
+        <label class="section-label" for="reportCustomTitle">
+          {{ i18n.currentLang() === 'es' ? '3. Título del Documento (Opcional)' : '3. Document Title (Optional)' }}
+        </label>
+        <input
+          id="reportCustomTitle"
+          type="text"
+          class="text-input"
+          [ngModel]="customTitle()"
+          (ngModelChange)="customTitle.set($event)"
+          [placeholder]="i18n.currentLang() === 'es' ? 'Ej: Estado de Cuenta Oficial - Acuerdos Especiales' : 'Ex: Official Statement - Special Agreement'"
+        />
+      </div>
+
+      <!-- 4. Observaciones y Notas de Cobranza -->
+      <div class="form-section">
+        <label class="section-label" for="reportCustomNotes">
+          {{ i18n.currentLang() === 'es' ? '4. Observaciones y Notas de Cobranza (Opcional)' : '4. Audit Notes & Collector Observations (Optional)' }}
+        </label>
+        <textarea
+          id="reportCustomNotes"
+          class="textarea-input"
+          rows="2"
+          [ngModel]="customNotes()"
+          (ngModelChange)="customNotes.set($event)"
+          [placeholder]="i18n.currentLang() === 'es' ? 'Escribí aclaraciones legales, prórrogas pactadas o notas para el cliente...' : 'Add collection notes, payment promises or official observations...'"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Pie del Modal con Acciones -->
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="close.emit()" [disabled]="isGenerating()">
+        {{ i18n.currentLang() === 'es' ? 'Cancelar' : 'Cancel' }}
+      </button>
+
+      <button
+        class="btn-generate"
+        (click)="generateReport()"
+        [disabled]="isGenerating()"
+      >
+        @if (isGenerating()) {
+          <span class="spinner"></span>
+          <span>{{ i18n.currentLang() === 'es' ? 'Generando Archivo...' : 'Generating File...' }}</span>
+        } @else {
+          <span class="btn-icon">{{ exportFormat() === 'pdf' ? '📄' : '📈' }}</span>
+          <span>{{ i18n.currentLang() === 'es' ? 'Descargar ' + (exportFormat() === 'pdf' ? 'PDF Oficial' : 'Planilla CSV') : 'Download ' + (exportFormat() === 'pdf' ? 'Official PDF' : 'CSV Sheet') }}</span>
+        }
+      </button>
+    </div>
+  </div>
+</div>

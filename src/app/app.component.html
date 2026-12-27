@@ -1,0 +1,185 @@
+<div class="app-container">
+  @if (!auth.isAuthEnabled() || auth.isAuthenticated()) {
+    <!-- Header con selector de idioma y tema -->
+    <app-header class="no-print"></app-header>
+
+    <!-- Barra de navegación semántica mediante Angular Router -->
+    <nav class="app-nav no-print">
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="app-nav__tab--active"
+        class="app-nav__tab"
+      >
+        📊 {{ i18n.t().nav.dashboard }}
+      </a>
+      <a
+        routerLink="/analytics"
+        routerLinkActive="app-nav__tab--active"
+        class="app-nav__tab"
+      >
+        📈 {{ i18n.t().nav.analytics }}
+      </a>
+      <a
+        routerLink="/reconciliation"
+        routerLinkActive="app-nav__tab--active"
+        class="app-nav__tab"
+      >
+        🏦 {{ i18n.t().nav.chase }}
+        @if (store.bankTransactions().length > 0) {
+          <span class="tab-badge">{{ store.bankTransactions().length }}</span>
+        }
+      </a>
+      <a
+        routerLink="/deals"
+        routerLinkActive="app-nav__tab--active"
+        class="app-nav__tab"
+      >
+        🚗 {{ i18n.t().nav.deals }}
+      </a>
+      <a
+        routerLink="/reminders"
+        routerLinkActive="app-nav__tab--active"
+        class="app-nav__tab"
+      >
+        💬 {{ i18n.t().nav.reminders }}
+      </a>
+    </nav>
+  }
+
+  <!-- Indicador global de carga si está activo -->
+  @if (store.isLoading()) {
+    <div class="app-loading-bar">
+      <div class="app-loading-bar__indeterminate"></div>
+    </div>
+  }
+
+  <!-- Contenido principal mediante Router Outlet (Lazy Loaded) -->
+  <main class="app-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Modal de Recibo Oficial en Inglés -->
+  @if (store.activeReceipt(); as receipt) {
+    <app-receipt-modal
+      [receipt]="receipt"
+      (close)="store.activeReceipt.set(null)"
+    ></app-receipt-modal>
+  }
+
+  <!-- Modal de Desglose de Depósito (Split) -->
+  @if (store.activeSplitTx(); as tx) {
+    <app-split-modal
+      [transaction]="tx"
+      [availableDeals]="store.deals()"
+      [pendingNotices]="store.paymentNotices()"
+      (close)="store.activeSplitTx.set(null)"
+      (submitSplit)="store.handleSplitSubmit($event)"
+    ></app-split-modal>
+  }
+
+  <!-- Modal de Contrato PUP -->
+  @if (store.activeContractDeal(); as deal) {
+    <app-contract-modal
+      [deal]="deal"
+      [initialInstallments]="store.dealPupSchedule()"
+      (close)="store.activeContractDeal.set(null)"
+      (submitContract)="store.handleContractSubmit($event)"
+    ></app-contract-modal>
+  }
+
+  <!-- Modal de Calibración de Cuenta Histórica -->
+  @if (store.activeCalibrateDeal(); as deal) {
+    <app-calibrate-modal
+      [deal]="deal"
+      (close)="store.closeCalibrateModal()"
+      (submitCalibrate)="store.handleCalibrateSubmit($event)"
+    ></app-calibrate-modal>
+  }
+
+  <!-- Modal de Promesa de Pago (PTP) -->
+  @if (store.activePtpDeal(); as deal) {
+    <app-ptp-modal
+      [deal]="deal"
+      (close)="store.closePtpModal()"
+      (submitPtp)="store.handlePtpSubmit($event)"
+    ></app-ptp-modal>
+  }
+
+  <!-- Modal de Edición de Datos del Cliente -->
+  @if (store.activeEditDeal(); as deal) {
+    <app-edit-deal-modal
+      [deal]="deal"
+      (close)="store.closeEditDealModal()"
+      (submitEdit)="store.handleEditDealSubmit($event)"
+    ></app-edit-deal-modal>
+  }
+
+  <!-- Modal de Póliza y Cobertura de Seguro -->
+  @if (store.activeInsuranceDeal(); as deal) {
+    <app-insurance-modal
+      [deal]="deal"
+      (close)="store.activeInsuranceDeal.set(null)"
+    ></app-insurance-modal>
+  }
+
+  <!-- Modal para Alta de Nuevo Contrato Manual -->
+  @if (store.activeCreateDealModal()) {
+    <app-create-deal-modal
+      (close)="store.activeCreateDealModal.set(false)"
+      (saveDeal)="store.saveNewDeal($event)"
+    ></app-create-deal-modal>
+  }
+
+  <!-- Modal para Asignar Contrato a Paquete Bulk -->
+  @if (store.activeAssignBulkDeal(); as deal) {
+    <app-bulk-assign-modal
+      [deal]="deal"
+      (close)="store.closeAssignBulkModal()"
+    ></app-bulk-assign-modal>
+  }
+
+
+  <!-- Modal para Registro de Pago Manual -->
+  @if (store.manualPayForm(); as form) {
+    <div class="modal-backdrop" (click)="store.manualPayForm.set(null)">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2>{{ i18n.t().modals.manualPayment.title }}</h2>
+        <div class="form-group">
+          <label>{{ i18n.t().modals.manualPayment.dealLabel }}</label>
+          <select [(ngModel)]="form.deal_id" class="input-control">
+            <option value="">{{ i18n.t().modals.manualPayment.selectDealPlaceholder }}</option>
+            @for (d of store.deals(); track d.deal_id) {
+              <option [value]="d.deal_id">#{{ d.deal_id }} - {{ d.buyer_name }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>{{ i18n.t().modals.manualPayment.amountLabel }}</label>
+          <input type="number" [(ngModel)]="form.amount" class="input-control" />
+        </div>
+        <div class="form-group">
+          <label>{{ i18n.t().modals.manualPayment.methodLabel }}</label>
+          <select [(ngModel)]="form.method" class="input-control">
+            <option value="CASH">{{ i18n.t().modals.manualPayment.cashOption }}</option>
+            <option value="CASHAPP">{{ i18n.t().modals.manualPayment.cashAppOption }}</option>
+            <option value="CARD">{{ i18n.t().modals.manualPayment.cardOption }}</option>
+            <option value="ZELLE">{{ i18n.t().modals.manualPayment.zelleOption }}</option>
+            <option value="CHECK">{{ i18n.t().modals.manualPayment.checkOption }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>{{ i18n.t().modals.manualPayment.refLabel }}</label>
+          <input type="text" [(ngModel)]="form.reference" class="input-control" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="store.manualPayForm.set(null)">{{ i18n.t().modals.manualPayment.cancel }}</button>
+          <button type="button" class="btn-primary" (click)="store.submitManualPayment()">{{ i18n.t().modals.manualPayment.submit }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Contenedor Global de Toasts y Snackbars -->
+  <app-toast-container></app-toast-container>
+</div>
+

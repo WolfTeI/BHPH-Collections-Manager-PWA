@@ -1,0 +1,99 @@
+@if (deal) {
+  <div class="modal-backdrop" (click)="close.emit()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">{{ i18n.t().modals.contractModal.title }}</h2>
+          <span class="modal-subtitle">
+            Deal #{{ deal.deal_id }} — {{ deal.buyer_name }} ({{ deal.vehicle_desc }})
+          </span>
+        </div>
+        <button type="button" class="btn-close" (click)="close.emit()">×</button>
+      </div>
+
+      <div class="deal-metrics-bar">
+        <div class="metric-item">
+          <span class="label">{{ i18n.t().modals.contractModal.totalBalance }}</span>
+          <strong>{{ deal.total_balance | appCurrency }}</strong>
+        </div>
+        <div class="metric-item">
+          <span class="label">{{ i18n.t().modals.contractModal.monthlyPayment }}</span>
+          <strong>{{ deal.contracted_payment | appCurrency }}</strong>
+        </div>
+        <div class="metric-item">
+          <span class="label">{{ i18n.t().modals.contractModal.downBalance }}</span>
+          <strong>{{ deal.down_payment_balance | appCurrency }}</strong>
+        </div>
+      </div>
+
+      <div class="installments-section">
+        <div class="section-title-row">
+          <h3>{{ i18n.t().modals.contractModal.pupsAndMonthlyTitle }}</h3>
+          <button type="button" class="btn-secondary btn-sm" (click)="addPupRow()">
+            {{ i18n.t().modals.contractModal.addPupRow }}
+          </button>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{{ i18n.t().modals.contractModal.table.num }}</th>
+              <th>{{ i18n.t().modals.contractModal.table.type }}</th>
+              <th>{{ i18n.t().modals.contractModal.table.dueDate }}</th>
+              <th>{{ i18n.t().modals.contractModal.table.baseAmount }}</th>
+              <th>{{ i18n.t().modals.contractModal.table.tag }}</th>
+              <th>{{ i18n.t().modals.contractModal.table.total }}</th>
+              <th>{{ i18n.t().modals.contractModal.table.concept }}</th>
+              <th>{{ i18n.t().modals.contractModal.table.status }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of installments; track $index; let i = $index) {
+              <tr [class.row-paid]="item.is_paid">
+                <td><strong>{{ item.sequence_num }}</strong></td>
+                <td>
+                  <span class="badge" [class.badge--zelle]="item.installment_type === 'Pup'" [class.badge--up-to-date]="item.installment_type === 'Monthly'">
+                    {{ item.installment_type }}
+                  </span>
+                </td>
+                <td>
+                  <input type="date" [(ngModel)]="item.due_date" class="input-cell" />
+                </td>
+                <td>
+                  <input type="number" [(ngModel)]="item.amount" class="input-cell" />
+                </td>
+                <td>
+                  <input type="number" [(ngModel)]="item.tag_amount" class="input-cell" />
+                </td>
+                <td>
+                  <strong>{{ ((item.amount || 0) + (item.tag_amount || 0)) | appCurrency }}</strong>
+                </td>
+                <td>
+                  <input type="text" [(ngModel)]="item.description" class="input-cell" />
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="badge"
+                    [class.badge--up-to-date]="item.is_paid"
+                    [class.badge--notice-1]="!item.is_paid"
+                    (click)="item.is_paid = !item.is_paid"
+                  >
+                    {{ item.is_paid ? i18n.t().modals.contractModal.paidStatus : i18n.t().modals.contractModal.pendingStatus }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="close.emit()">{{ i18n.t().modals.contractModal.close }}</button>
+        <button type="button" class="btn-primary" (click)="saveContract()">
+          {{ i18n.t().modals.contractModal.saveSchedule }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

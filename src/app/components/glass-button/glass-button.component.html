@@ -1,0 +1,25 @@
+<button
+  [type]="type()"
+  [class]="buttonClasses()"
+  [ngStyle]="buttonStyles()"
+  [disabled]="disabled() || loading()"
+  [attr.aria-disabled]="disabled() || loading()"
+  [attr.title]="title()"
+  (click)="onClick($event)"
+>
+  @if (loading()) {
+    <span class="btn-glass__spinner" aria-hidden="true"></span>
+  }
+
+  @if (icon() && !loading() && iconPosition() === 'left') {
+    <span class="btn-glass__icon btn-glass__icon--left">{{ icon() }}</span>
+  }
+
+  <span class="btn-glass__label">
+    <ng-content></ng-content>
+  </span>
+
+  @if (icon() && !loading() && iconPosition() === 'right') {
+    <span class="btn-glass__icon btn-glass__icon--right">{{ icon() }}</span>
+  }
+</button>

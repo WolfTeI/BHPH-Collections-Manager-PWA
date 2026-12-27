@@ -1,0 +1,458 @@
+<div class="bulk-tab">
+  <!-- Tarjetas KPI de Resumen Ejecutivo -->
+  <div class="kpi-grid">
+    <div class="kpi-card card-panel">
+      <div class="kpi-icon-wrap kpi-icon-wrap--purple">
+        <span class="kpi-icon">📦</span>
+      </div>
+      <div class="kpi-content">
+        <span class="kpi-label">Cuentas Cedidas Activas</span>
+        <strong class="kpi-value">{{ totalActiveBulkDeals() }}</strong>
+        <span class="kpi-subtext">Bajo gestión de agencias externas</span>
+      </div>
+    </div>
+
+    <div class="kpi-card card-panel">
+      <div class="kpi-icon-wrap kpi-icon-wrap--emerald">
+        <span class="kpi-icon">💵</span>
+      </div>
+      <div class="kpi-content">
+        <span class="kpi-label">Cobrado de Agencias</span>
+        <strong class="kpi-value text-success">{{ totalCollectedFromAgencies() | appCurrency }}</strong>
+        <span class="kpi-subtext">Flujo de caja neto recibido</span>
+      </div>
+    </div>
+
+    <div class="kpi-card card-panel">
+      <div class="kpi-icon-wrap kpi-icon-wrap--indigo">
+        <span class="kpi-icon">📊</span>
+      </div>
+      <div class="kpi-content">
+        <span class="kpi-label">Cartera Total Cedida</span>
+        <strong class="kpi-value text-primary">{{ totalCededDebt() | appCurrency }}</strong>
+        <span class="kpi-subtext">Saldo original negociado</span>
+      </div>
+    </div>
+
+    <div class="kpi-card card-panel">
+      <div class="kpi-icon-wrap kpi-icon-wrap--amber">
+        <span class="kpi-icon">↩️</span>
+      </div>
+      <div class="kpi-content">
+        <span class="kpi-label">Cuentas Revertidas (Buy-Back)</span>
+        <strong class="kpi-value text-warning">{{ totalRevertedCount() }}</strong>
+        <span class="kpi-subtext">Reintegrado: {{ totalRefundedToAgencies() | appCurrency }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de Herramientas -->
+  <div class="bulk-toolbar card-panel">
+    <div class="toolbar-info">
+      <h3 class="toolbar-title">Paquetes de Cesión de Cartera (Bulk)</h3>
+      <p class="toolbar-desc">
+        Gestión de lotes de cuentas transferidas con recurso a agencias de cobro.
+        Si el cliente acumula mora antes del plazo límite, se asienta la reversión (Buy-Back) y la deuda retorna a la empresa.
+      </p>
+    </div>
+
+    <div class="toolbar-actions">
+      <app-button
+        variant="glass"
+        color="purple"
+        icon="➕"
+        (clicked)="openCreatePackageModal()"
+        title="Crear un nuevo lote o paquete para ceder cuentas"
+      >
+        Nuevo Paquete
+      </app-button>
+    </div>
+  </div>
+
+  <!-- Listado de Paquetes (Acordeón) -->
+  <div class="packages-list">
+    @for (pkg of store.bulkPackages(); track pkg.id) {
+      <div class="package-card card-panel" [class.package-card--expanded]="isExpanded(pkg.id)">
+        <!-- Cabecera del Paquete -->
+        <div class="package-header" (click)="toggleExpand(pkg.id)">
+          <div class="package-title-wrap">
+            <span class="package-icon">📁</span>
+            <div>
+              <div class="package-name-row">
+                <h4 class="package-name">{{ pkg.name }}</h4>
+                <span class="badge badge--up-to-date">{{ pkg.agency_name }}</span>
+                <span class="package-date">Creado el {{ pkg.created_at | appDate }}</span>
+              </div>
+              @if (pkg.notes) {
+                <p class="package-notes">{{ pkg.notes }}</p>
+              }
+            </div>
+          </div>
+
+          <div class="package-meta">
+            <div class="meta-pill">
+              <span class="meta-label">Activos</span>
+              <strong class="meta-val text-success">{{ pkg.active_deals }}</strong>
+            </div>
+
+            @if (pkg.reverted_deals > 0) {
+              <div class="meta-pill">
+                <span class="meta-label">Revertidos</span>
+                <strong class="meta-val text-warning">{{ pkg.reverted_deals }}</strong>
+              </div>
+            }
+
+            <div class="meta-pill">
+              <span class="meta-label">Total Cobrado</span>
+              <strong class="meta-val text-primary">{{ pkg.total_agreed_amount | appCurrency }}</strong>
+            </div>
+
+            <button
+              type="button"
+              class="btn-toggle-expand"
+              (click)="toggleExpand(pkg.id); $event.stopPropagation()"
+              [attr.aria-expanded]="isExpanded(pkg.id)"
+              [title]="isExpanded(pkg.id) ? 'Colapsar paquete' : 'Expandir paquete'"
+            >
+              {{ isExpanded(pkg.id) ? '▲' : '▼' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Cuerpo del Paquete (Tabla de Cuentas) -->
+        @if (isExpanded(pkg.id)) {
+          <div class="package-body">
+            @if (pkg.deals.length === 0) {
+              <div class="empty-package">
+                <span class="empty-icon">📭</span>
+                <p>No hay cuentas asignadas en este paquete todavía.</p>
+                <small>Para ceder una cuenta a este paquete, ingresá al detalle del contrato y hacé clic en "📦 Asignar a Bulk".</small>
+              </div>
+            } @else {
+              <!-- Selector de Vista del Paquete (Activas / Revertidas / Todas) -->
+              <div class="package-body-toolbar">
+                <div class="package-filter-pills">
+                  <button
+                    type="button"
+                    class="filter-pill"
+                    [class.filter-pill--active]="getPackageFilter(pkg.id) === 'Active'"
+                    (click)="setPackageFilter(pkg.id, 'Active')"
+                    title="Ver cuentas vigentes en la agencia de cobranzas"
+                  >
+                    🟢 En Agencia ({{ pkg.active_deals }})
+                  </button>
+
+                  @if (pkg.reverted_deals > 0) {
+                    <button
+                      type="button"
+                      class="filter-pill filter-pill--warning"
+                      [class.filter-pill--active]="getPackageFilter(pkg.id) === 'Reverted'"
+                      (click)="setPackageFilter(pkg.id, 'Reverted')"
+                      title="Ver cuentas revertidas por cláusula Buy-Back"
+                    >
+                      ↩️ Revertidas / Buy-Back ({{ pkg.reverted_deals }})
+                    </button>
+                  }
+
+                  <button
+                    type="button"
+                    class="filter-pill"
+                    [class.filter-pill--active]="getPackageFilter(pkg.id) === 'All'"
+                    (click)="setPackageFilter(pkg.id, 'All')"
+                    title="Ver todas las cuentas históricas del lote"
+                  >
+                    📋 Todas ({{ pkg.total_deals }})
+                  </button>
+                </div>
+              </div>
+
+              @if (getFilteredDeals(pkg).length === 0) {
+                <div class="empty-filter-state">
+                  <p>
+                    {{
+                      getPackageFilter(pkg.id) === 'Active'
+                        ? 'Todas las cuentas de este paquete fueron revertidas (Buy-Back).'
+                        : 'No hay cuentas revertidas en este paquete.'
+                    }}
+                  </p>
+                </div>
+              } @else {
+                <div class="table-container">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Deal #</th>
+                        <th>Cliente</th>
+                        <th>Vehículo</th>
+                        <th>Saldo Cedido</th>
+                        <th>Cobrado de Agencia</th>
+                        <th>% Pactado</th>
+                        <th>Fecha Cesión</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (item of getFilteredDeals(pkg); track item.id) {
+                        <tr [class.row-reverted]="item.status === 'Reverted'">
+                          <td>
+                            <button
+                              type="button"
+                              class="deal-id-link"
+                              (click)="onSelectDeal(item.deal_id)"
+                              title="Ver ficha completa de la cuenta"
+                            >
+                              #{{ item.deal_id }}
+                            </button>
+                          </td>
+                          <td>
+                            <strong class="client-name">{{ item.buyer_name }}</strong>
+                          </td>
+                          <td class="vehicle-desc">{{ item.vehicle_desc }}</td>
+                          <td>{{ item.original_debt | appCurrency }}</td>
+                          <td class="text-success font-bold">{{ item.agreed_amount | appCurrency }}</td>
+                          <td>
+                            <span class="badge-rate">{{ item.agreed_percentage }}%</span>
+                          </td>
+                          <td>{{ item.assigned_at | appDate }}</td>
+                          <td>
+                            @if (item.status === 'Active') {
+                              <span class="status-chip status-chip--active">🟢 En Agencia</span>
+                            } @else if (item.status === 'Reverted') {
+                              <span class="status-chip status-chip--reverted" [title]="'Revertido el ' + (item.reverted_at | appDate) + '. Reintegro: $' + item.refund_amount">
+                                ↩️ Revertido (-{{ (item.refund_amount || item.agreed_amount) | appCurrency }})
+                              </span>
+                            } @else {
+                              <span class="status-chip status-chip--settled">🏁 Liquidado</span>
+                            }
+                          </td>
+                          <td>
+                            <div class="action-btn-group">
+                              <app-button
+                                size="sm"
+                                variant="glass"
+                                color="slate"
+                                (clicked)="onSelectDeal(item.deal_id)"
+                                title="Ver detalle del contrato"
+                              >
+                                Ver
+                              </app-button>
+
+                              @if (item.status === 'Active') {
+                                <app-button
+                                  size="sm"
+                                  variant="glass"
+                                  color="amber"
+                                  icon="↩"
+                                  (clicked)="promptRevertDeal(item)"
+                                  title="Revertir cuenta (Buy-Back) y devolver dinero a la agencia"
+                                >
+                                  Revertir
+                                </app-button>
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+
+              <!-- Aviso informativo si hay cuentas revertidas cuando se ven solo activas -->
+              @if (pkg.reverted_deals > 0 && getPackageFilter(pkg.id) === 'Active') {
+                <div class="reverted-notice-banner">
+                  <div class="reverted-notice-content">
+                    <span class="reverted-icon">↩️</span>
+                    <span>
+                      Hay <strong>{{ pkg.reverted_deals }} cuenta(s) revertida(s)</strong> (Buy-Back) que salieron de la agencia y ya regresaron a la pestaña <strong>Cuentas Activas</strong> de la empresa.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-see-reverted"
+                    (click)="setPackageFilter(pkg.id, 'Reverted')"
+                  >
+                    Ver cuentas devueltas ({{ pkg.reverted_deals }}) &rarr;
+                  </button>
+                </div>
+              }
+            }
+          </div>
+        }
+      </div>
+    } @empty {
+      <div class="empty-state-box card-panel">
+        <span class="empty-state-icon">📦</span>
+        <h4>No tenés ningún paquete de Bulk creado</h4>
+        <p>Los paquetes te permiten agrupar cuentas cedidas a agencias de cobro y dar seguimiento a los adelantos recibidos y Buy-Backs.</p>
+        <div style="margin-top: 1rem;">
+          <app-button variant="glass" color="purple" icon="➕" (clicked)="openCreatePackageModal()">
+            Crear Primer Paquete
+          </app-button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Modal para Crear Nuevo Paquete -->
+  @if (showCreatePackageModal()) {
+    <div class="modal-backdrop" (click)="closeCreatePackageModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">📦</span>
+            <div>
+              <h3>Nuevo Paquete de Cesión (Bulk)</h3>
+              <p>Creá un lote para agrupar ventas de cartera a una agencia de cobros.</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close" (click)="closeCreatePackageModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Nombre del Paquete *</label>
+            <input
+              type="text"
+              class="input-control"
+              placeholder="Ej: Lote Noviembre 2026 - Cartera Mora Leve"
+              [ngModel]="newPackageName()"
+              (ngModelChange)="newPackageName.set($event)"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Agencia de Cobros *</label>
+            <input
+              type="text"
+              class="input-control"
+              placeholder="Ej: Recovery Corp / Agencia Phoenix"
+              [ngModel]="newAgencyName()"
+              (ngModelChange)="newAgencyName.set($event)"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Notas u Observaciones (opcional)</label>
+            <textarea
+              class="input-control"
+              rows="3"
+              placeholder="Ej: Acuerdo con 70% promedio, tolerancia de 10 días de atraso en primeras 3 cuotas."
+              [ngModel]="newPackageNotes()"
+              (ngModelChange)="newPackageNotes.set($event)"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <app-button
+            variant="glass"
+            color="slate"
+            size="md"
+            (clicked)="closeCreatePackageModal()"
+          >
+            Cancelar
+          </app-button>
+          <app-button
+            variant="glass"
+            color="purple"
+            size="md"
+            icon="➕"
+            [disabled]="!newPackageName().trim() || !newAgencyName().trim()"
+            (clicked)="submitCreatePackage()"
+          >
+            Crear Paquete
+          </app-button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal de Reversión (Buy-Back Confirmation) -->
+  @if (dealToRevert(); as item) {
+    <div class="modal-backdrop" (click)="cancelRevert()">
+      <div class="modal-card modal-card--warning" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">↩️</span>
+            <div>
+              <h3>Confirmar Reversión (Buy-Back)</h3>
+              <p>Devolución de cuenta cedida a la agencia de cobros</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close" (click)="cancelRevert()">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Tarjeta de Cuenta -->
+          <div class="deal-summary-box">
+            <div class="summary-line">
+              <span class="summary-label">Cuenta:</span>
+              <strong>#{{ item.deal_id }} - {{ item.buyer_name }}</strong>
+            </div>
+            <div class="summary-line">
+              <span class="summary-label">Vehículo:</span>
+              <span>{{ item.vehicle_desc }}</span>
+            </div>
+            <div class="summary-line">
+              <span class="summary-label">Saldo Original Cedido:</span>
+              <span>{{ item.original_debt | appCurrency }}</span>
+            </div>
+            <div class="summary-line">
+              <span class="summary-label">Anticipo Cobrado ({{ item.agreed_percentage }}%):</span>
+              <strong class="text-success">{{ item.agreed_amount | appCurrency }}</strong>
+            </div>
+          </div>
+
+          <!-- Banner de Advertencia Financiera -->
+          <div class="refund-callout">
+            <span class="callout-icon">⚠️</span>
+            <div class="callout-content">
+              <span class="callout-title">MONTO EXACTO A DEVOLVER A LA AGENCIA</span>
+              <strong class="refund-amount">{{ item.agreed_amount | appCurrency }}</strong>
+              <p class="callout-text">
+                Al confirmar el Buy-Back, la empresa asume la obligación de reintegrar este importe a la agencia.
+                El contrato volverá a la lista de morosos activa, se asentará la penalización en la bitácora y se restará puntaje al scoring del cliente.
+              </p>
+            </div>
+          </div>
+
+          <!-- Motivo del Buy-Back -->
+          <div class="form-group" style="margin-top: 1.25rem;">
+            <label>Motivo del Buy-Back / Notas:</label>
+            <input
+              type="text"
+              class="input-control"
+              [ngModel]="revertReason()"
+              (ngModelChange)="revertReason.set($event)"
+              placeholder="Ej: Atraso mayor a 10 días en cuota 2. Solicitud formal de la agencia."
+            />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <app-button
+            variant="glass"
+            color="slate"
+            size="md"
+            [disabled]="isReverting()"
+            (clicked)="cancelRevert()"
+          >
+            Cancelar
+          </app-button>
+          <app-button
+            variant="glass"
+            color="rose"
+            size="md"
+            icon="↩"
+            [disabled]="isReverting()"
+            (clicked)="confirmRevert()"
+          >
+            {{ isReverting() ? 'Procesando Reversión...' : 'Confirmar Devolución (' + (item.agreed_amount | appCurrency) + ')' }}
+          </app-button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

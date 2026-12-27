@@ -1,0 +1,488 @@
+<div class="analytics-container">
+  <!-- Encabezado con selector de mes y acciones -->
+  <header class="analytics-header no-print">
+    <div class="analytics-header__info">
+      <h1 class="analytics-header__title">{{ i18n.t().analytics.title }}</h1>
+      <p class="analytics-header__subtitle">
+        {{ i18n.t().analytics.subtitle }}
+      </p>
+    </div>
+
+    <div class="analytics-header__actions">
+      <div class="month-selector" (click)="onMonthSelectorClick($event, monthSelectEl)">
+        <label for="monthSelect" class="month-selector__label">{{ i18n.t().analytics.period }}</label>
+        <select
+          #monthSelectEl
+          id="monthSelect"
+          class="month-selector__select"
+          [ngModel]="selectedMonth()"
+          (ngModelChange)="onMonthChange($event)"
+        >
+          @for (m of availableMonths(); track m) {
+            <option [value]="m">{{ m | appMonth }}</option>
+          }
+          @if (availableMonths().length === 0) {
+            <option value="">{{ i18n.t().analytics.noHistory }}</option>
+          }
+        </select>
+      </div>
+
+      <app-button
+        variant="glass"
+        color="slate"
+        icon="📥"
+        (clicked)="store.exportPaymentsCsv()"
+        [disabled]="!report() || report()?.payments_count === 0"
+        title="Exportar archivo CSV con formato contable compatible con Excel y QuickBooks"
+      >
+        {{ i18n.t().analytics.exportCsvBtn }}
+      </app-button>
+
+      <app-button
+        variant="glass"
+        color="indigo"
+        icon="📑"
+        (clicked)="printReport()"
+        [disabled]="!report() || report()?.payments_count === 0"
+        title="Generar e imprimir Reporte Financiero Mensual Oficial en PDF"
+      >
+        {{ i18n.t().analytics.printPdf }}
+      </app-button>
+    </div>
+  </header>
+
+  @if (report(); as rep) {
+    <!-- Tarjetas KPI del mes -->
+    <section class="kpi-grid no-print">
+      <div class="kpi-card kpi-card--primary" [title]="i18n.t().analytics.totalCollected + ': ' + formatMoney(rep.total_collected)">
+        <div class="kpi-card__header">
+          <span class="kpi-card__title" [title]="i18n.t().analytics.totalCollected">{{ i18n.t().analytics.totalCollected }}</span>
+          <span class="kpi-card__icon">💰</span>
+        </div>
+        <div class="kpi-card__value" appFitValue [title]="formatMoney(rep.total_collected)">{{ formatMoney(rep.total_collected) }}</div>
+        <div class="kpi-card__footer">
+          @if (deltaVsPreviousMonth(); as delta) {
+            <span [class]="delta >= 0 ? 'delta-tag delta-tag--up' : 'delta-tag delta-tag--down'" [title]="(delta >= 0 ? '▲ +' : '▼ ') + (delta | appNumber:1:1) + '% ' + i18n.t().analytics.deltaVsPrevious">
+              {{ delta >= 0 ? '▲ +' : '▼ ' }}{{ delta | appNumber:1:1 }}% {{ i18n.t().analytics.deltaVsPrevious }}
+            </span>
+          } @else {
+            <span class="kpi-card__note">{{ i18n.t().analytics.initialReferenceMonth }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="kpi-card" [title]="i18n.t().analytics.collectionEfficiency + ': ' + (currentMonthEfficiency() | appNumber:1:1) + '%'">
+        <div class="kpi-card__header">
+          <span class="kpi-card__title" [title]="i18n.t().analytics.collectionEfficiency">{{ i18n.t().analytics.collectionEfficiency }}</span>
+          <span class="kpi-card__icon">🎯</span>
+        </div>
+        <div class="kpi-card__value" appFitValue [style.color]="currentMonthEfficiency() >= 100 ? '#10b981' : '#f59e0b'">
+          {{ currentMonthEfficiency() | appNumber:1:1 }}%
+        </div>
+        <div class="kpi-card__footer">
+          <span class="kpi-card__note" [title]="i18n.t().analytics.target + ' ' + formatMoney(currentMonthExpected())">
+            {{ i18n.t().analytics.target }} {{ formatMoney(currentMonthExpected()) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="kpi-card" [title]="i18n.t().analytics.paymentsCount + ': ' + rep.payments_count">
+        <div class="kpi-card__header">
+          <span class="kpi-card__title" [title]="i18n.t().analytics.paymentsCount">{{ i18n.t().analytics.paymentsCount }}</span>
+          <span class="kpi-card__icon">🧾</span>
+        </div>
+        <div class="kpi-card__value" appFitValue>{{ rep.payments_count }}</div>
+        <div class="kpi-card__footer">
+          <span class="kpi-card__note" [title]="i18n.t().analytics.receiptsIssuedIn + ' ' + rep.month">{{ i18n.t().analytics.receiptsIssuedIn }} {{ rep.month }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" [title]="i18n.t().analytics.averageTicket + ': ' + formatMoney(averageTicket())">
+        <div class="kpi-card__header">
+          <span class="kpi-card__title" [title]="i18n.t().analytics.averageTicket">{{ i18n.t().analytics.averageTicket }}</span>
+          <span class="kpi-card__icon">📊</span>
+        </div>
+        <div class="kpi-card__value" appFitValue [title]="formatMoney(averageTicket())">{{ formatMoney(averageTicket()) }}</div>
+        <div class="kpi-card__footer">
+          <span class="kpi-card__note" [title]="i18n.t().analytics.averagePerReceipt">{{ i18n.t().analytics.averagePerReceipt }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" [title]="i18n.t().analytics.dominantChannel + ': ' + (rep.zelle_total >= rep.cash_total ? 'Zelle' : 'Cash')">
+        <div class="kpi-card__header">
+          <span class="kpi-card__title" [title]="i18n.t().analytics.dominantChannel">{{ i18n.t().analytics.dominantChannel }}</span>
+          <span class="kpi-card__icon">⚡</span>
+        </div>
+        <div class="kpi-card__value" appFitValue>
+          {{ rep.zelle_total >= rep.cash_total ? 'Zelle' : 'Cash' }}
+        </div>
+        <div class="kpi-card__footer">
+          <span class="kpi-card__note" [title]="formatMoney(rep.zelle_total >= rep.cash_total ? rep.zelle_total : rep.cash_total)">
+            {{ formatMoney(rep.zelle_total >= rep.cash_total ? rep.zelle_total : rep.cash_total) }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gráficos Fintech (SVG Nativo) -->
+    <section class="charts-grid no-print">
+      <!-- Gráfico de Evolución Mensual -->
+      <div class="chart-card">
+        <div class="chart-card__header">
+          <div>
+            <h2 class="chart-card__title">{{ i18n.t().analytics.evolutionTitle }}</h2>
+            <span class="chart-card__subtitle">{{ i18n.t().analytics.evolutionSub }}</span>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item">
+              <span class="legend-line legend-line--collected"></span>
+              {{ i18n.t().analytics.realCollected }}
+            </span>
+            <span class="legend-item">
+              <span class="legend-line legend-line--expected"></span>
+              {{ i18n.t().analytics.expectedDue }}
+            </span>
+          </div>
+          <span class="chart-card__badge">{{ rep.month | appMonth }}</span>
+        </div>
+
+        <div class="chart-container">
+          <svg class="chart-svg" viewBox="0 0 740 310">
+            <defs>
+              <linearGradient id="lineFintechGradient" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#818cf8" />
+              </linearGradient>
+              <linearGradient id="areaFintechGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(56, 189, 248, 0.28)" />
+                <stop offset="100%" stop-color="rgba(99, 102, 241, 0.0)" />
+              </linearGradient>
+            </defs>
+
+            <!-- Título de eje Y (vertical) -->
+            <text x="-132" y="16" transform="rotate(-90)" text-anchor="middle" class="chart-axis-title">
+              {{ i18n.t().analytics.totalCollected }} ($)
+            </text>
+
+            <!-- Líneas de referencia horizontal (Eje Y) -->
+            @for (t of yAxisTicks(); track t.value) {
+              <line x1="80" [attr.y1]="t.y" x2="700" [attr.y2]="t.y" stroke="var(--app-border)" stroke-dasharray="3,3" />
+              <text x="74" [attr.y]="t.y + 4" text-anchor="end" class="chart-y-axis-label">
+                {{ formatMoney(t.value) }}
+              </text>
+            }
+
+            <!-- Eje X base -->
+            <line x1="80" y1="235" x2="700" y2="235" stroke="var(--app-border-hover)" stroke-width="1.5" />
+
+            <!-- Área sombreada bajo la curva -->
+            @if (areaPath()) {
+              <path [attr.d]="areaPath()" fill="url(#areaFintechGradient)" class="chart-area" />
+            }
+
+            <!-- Líneas de caída vertical (Stems) a la base -->
+            @for (pt of chartPoints(); track pt.item.month) {
+              <line
+                [attr.x1]="pt.x"
+                [attr.y1]="pt.y"
+                [attr.x2]="pt.x"
+                [attr.y2]="pt.stemY"
+                stroke="var(--app-border)"
+                stroke-width="1.5"
+                class="chart-stem"
+                [class.chart-stem--selected]="pt.isSelected"
+              />
+            }
+
+            <!-- Línea punteada de cuotas exigibles (Expected) -->
+            @if (expectedLinePath()) {
+              <path
+                [attr.d]="expectedLinePath()"
+                fill="none"
+                stroke="#f59e0b"
+                stroke-width="2.5"
+                stroke-dasharray="6,4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="chart-line-expected"
+              />
+            }
+
+            <!-- Línea continua de ingresos cobrados -->
+            @if (linePath()) {
+              <path
+                [attr.d]="linePath()"
+                fill="none"
+                stroke="url(#lineFintechGradient)"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="chart-line"
+              />
+            }
+
+            <!-- Marcadores y etiquetas -->
+            @for (pt of chartPoints(); track pt.item.month) {
+              <g
+                class="chart-point-group"
+                (mouseenter)="setHoveredBar(pt.item)"
+                (mouseleave)="setHoveredBar(null)"
+                (click)="onMonthChange(pt.item.month)"
+              >
+                <circle
+                  [attr.cx]="pt.x"
+                  [attr.cy]="pt.expectedY"
+                  r="4"
+                  fill="#f59e0b"
+                  stroke="var(--app-card-bg)"
+                  stroke-width="1.5"
+                  class="chart-marker-expected"
+                />
+
+                <polygon
+                  [attr.points]="pt.diamondPoints"
+                  [attr.fill]="pt.isSelected ? '#10b981' : '#38bdf8'"
+                  [attr.stroke]="pt.isSelected ? '#10b981' : 'var(--app-card-bg)'"
+                  stroke-width="2"
+                  class="chart-marker"
+                  [class.chart-marker--selected]="pt.isSelected"
+                />
+
+                <text
+                  [attr.x]="pt.x"
+                  y="250"
+                  [attr.transform]="'rotate(45, ' + pt.x + ', 250)'"
+                  text-anchor="start"
+                  class="chart-x-axis-label"
+                  [class.chart-x-axis-label--selected]="pt.isSelected"
+                >
+                  {{ pt.monthLabel }}
+                </text>
+              </g>
+            }
+
+            <text x="390" y="300" text-anchor="middle" class="chart-axis-title">
+              {{ i18n.currentLang() === 'es' ? 'Tiempo (meses)' : 'Time (months)' }}
+            </text>
+          </svg>
+
+          @if (hoveredBar(); as hov) {
+            <div class="chart-tooltip">
+              <div class="chart-tooltip__title">{{ hov.month | appMonth }}</div>
+              <div class="chart-tooltip__row">
+                <span class="tooltip-label text-cyan">{{ i18n.t().analytics.realCollected }}:</span>
+                <strong class="text-cyan">{{ formatMoney(hov.total_collected) }}</strong>
+              </div>
+              <div class="chart-tooltip__row">
+                <span class="tooltip-label text-amber">{{ i18n.t().analytics.expectedDue }}:</span>
+                <strong class="text-amber">{{ formatMoney(hov.expected_amount) }}</strong>
+              </div>
+              <div class="chart-tooltip__footer">
+                <span class="delta-tag" [class.delta-tag--up]="hov.total_collected >= hov.expected_amount" [class.delta-tag--down]="hov.total_collected < hov.expected_amount">
+                  {{ (hov.expected_amount > 0 ? (hov.total_collected / hov.expected_amount * 100) : 100) | appNumber:1:1 }}%
+                </span>
+                <span class="chart-tooltip__sub">{{ hov.payments_count }} {{ i18n.t().analytics.paymentsCount }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Gráfico de Canales de Cobro (Donut) -->
+      <div class="chart-card">
+        <div class="chart-card__header">
+          <h2 class="chart-card__title">{{ i18n.t().analytics.channelBreakdownTitle }}</h2>
+          <span class="chart-card__badge">{{ rep.month | appMonth }}</span>
+        </div>
+
+        <div class="donut-container">
+          <div class="donut-visual">
+            <svg class="donut-svg" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="transparent" stroke="var(--app-surface-secondary)" stroke-width="14" />
+              @for (slice of donutSlices(); track slice.label) {
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  fill="transparent"
+                  [attr.stroke]="slice.color"
+                  stroke-width="14"
+                  [attr.stroke-dasharray]="slice.dashArray"
+                  [attr.stroke-dashoffset]="slice.dashOffset"
+                  stroke-linecap="round"
+                  transform="rotate(-90 50 50)"
+                  class="donut-segment"
+                />
+              }
+            </svg>
+            <div class="donut-center">
+              <span class="donut-center__label">Total</span>
+              <span class="donut-center__val">{{ formatMoney(rep.total_collected) }}</span>
+            </div>
+          </div>
+
+          <div class="donut-legend">
+            @for (slice of donutSlices(); track slice.label) {
+              <div class="legend-item">
+                <div class="legend-item__color" [style.background-color]="slice.color"></div>
+                <div class="legend-item__info">
+                  <div class="legend-item__name">{{ slice.label }}</div>
+                  <div class="legend-item__sub">{{ formatMoney(slice.amount) }}</div>
+                </div>
+                <div class="legend-item__pct">{{ slice.percent | appNumber:0:0 }}%</div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabla interactiva de cobros auditados -->
+    <section class="payments-audit no-print">
+      <div class="payments-audit__header">
+        <h2 class="payments-audit__title">{{ i18n.t().analytics.paymentsRegisterTitle }} ({{ rep.payments.length }})</h2>
+        <span class="payments-audit__subtitle">{{ i18n.t().analytics.paymentsRegisterSub }}</span>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{{ i18n.t().analytics.table.date }}</th>
+              <th>{{ i18n.t().analytics.table.deal }}</th>
+              <th>{{ i18n.t().analytics.table.client }}</th>
+              <th>{{ i18n.t().analytics.table.vehicle }}</th>
+              <th>{{ i18n.t().analytics.table.channel }}</th>
+              <th>{{ i18n.t().analytics.table.reference }}</th>
+              <th class="text-right">{{ i18n.t().analytics.table.amount }}</th>
+              <th class="text-center">{{ i18n.t().reconciliation.table.actions }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of rep.payments; track p.payment_id) {
+              <tr>
+                <td class="font-mono">{{ p.payment_date | appDate }}</td>
+                <td class="font-bold text-accent">#{{ p.deal_id }}</td>
+                <td>{{ p.buyer_name }}</td>
+                <td class="text-muted text-sm">{{ p.vehicle_desc }}</td>
+                <td>
+                  <span class="badge badge--channel">{{ p.payment_method }}</span>
+                </td>
+                <td class="text-sm">
+                  <div>{{ p.payer_name || 'Client' }}</div>
+                  @if (p.reference) {
+                    <div class="text-xs text-muted font-mono">{{ p.reference }}</div>
+                  }
+                </td>
+                <td class="text-right font-bold text-success font-mono">
+                  {{ formatMoney(p.amount) }}
+                </td>
+                <td class="text-center">
+                  <app-button
+                    size="sm"
+                    variant="glass"
+                    color="slate"
+                    icon="🧾"
+                    (clicked)="store.openReceipt(p.payment_id)"
+                    title="Ver e imprimir recibo oficial numerado con validez legal"
+                  >
+                    {{ i18n.t().deals.printReceipt }}
+                  </app-button>
+                </td>
+              </tr>
+            }
+            @if (rep.payments.length === 0) {
+              <tr>
+                <td colspan="8" class="empty-state">
+                  {{ i18n.t().analytics.emptyPayments }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ESTADO DE CUENTA OFICIAL PARA IMPRESIÓN Y PDF (Visible solo al imprimir) -->
+    <section class="print-statement print-only">
+      <div class="print-statement__header">
+        <div class="print-statement__brand">
+          <h1>{{ rep.dealership_name }}</h1>
+          <p>{{ rep.dealership_address }} | Tel: {{ rep.dealership_phone }}</p>
+        </div>
+        <div class="print-statement__meta">
+          <h2>{{ i18n.t().analytics.officialStatement.title }}</h2>
+          <p><strong>{{ i18n.t().analytics.officialStatement.period }}</strong> {{ rep.month }}</p>
+          <p><strong>{{ i18n.t().analytics.officialStatement.generatedAt }}</strong> {{ rep.generated_at }}</p>
+        </div>
+      </div>
+
+      <div class="print-statement__summary">
+        <div class="summary-box">
+          <span class="summary-box__label">{{ i18n.t().analytics.totalCollected }}:</span>
+          <span class="summary-box__value">{{ formatMoney(rep.total_collected) }}</span>
+        </div>
+        <div class="summary-box">
+          <span class="summary-box__label">Zelle:</span>
+          <span class="summary-box__value">{{ formatMoney(rep.zelle_total) }}</span>
+        </div>
+        <div class="summary-box">
+          <span class="summary-box__label">Cash:</span>
+          <span class="summary-box__value">{{ formatMoney(rep.cash_total) }}</span>
+        </div>
+        <div class="summary-box">
+          <span class="summary-box__label">Cards:</span>
+          <span class="summary-box__value">{{ formatMoney(rep.card_total) }}</span>
+        </div>
+      </div>
+
+      <table class="print-statement__table">
+        <thead>
+          <tr>
+            <th>{{ i18n.t().analytics.table.date }}</th>
+            <th>{{ i18n.t().analytics.table.deal }}</th>
+            <th>{{ i18n.t().analytics.table.client }}</th>
+            <th>{{ i18n.t().analytics.table.vehicle }}</th>
+            <th>{{ i18n.t().analytics.table.channel }}</th>
+            <th>{{ i18n.t().analytics.table.reference }}</th>
+            <th style="text-align: right;">{{ i18n.t().analytics.table.amount }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of rep.payments; track p.payment_id) {
+            <tr>
+              <td>{{ p.payment_date | appDate }}</td>
+              <td>#{{ p.deal_id }}</td>
+              <td>{{ p.buyer_name }}</td>
+              <td>{{ p.vehicle_desc }}</td>
+              <td>{{ p.payment_method }}</td>
+              <td>{{ p.reference }}</td>
+              <td style="text-align: right;">{{ formatMoney(p.amount) }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="6" style="text-align: right; font-weight: bold;">TOTAL {{ rep.month }}:</td>
+            <td style="text-align: right; font-weight: bold;">{{ formatMoney(rep.total_collected) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="print-statement__signatures">
+        <div class="sig-block">
+          <div class="sig-line"></div>
+          <span>{{ i18n.t().analytics.officialStatement.certifiedBy }}</span>
+        </div>
+        <div class="sig-block">
+          <div class="sig-line"></div>
+          <span>{{ i18n.t().analytics.officialStatement.accountingAudit }}</span>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <div class="empty-view no-print">
+      <p>{{ i18n.t().common.loading }}</p>
+    </div>
+  }
+</div>

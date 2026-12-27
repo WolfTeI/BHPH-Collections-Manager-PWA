@@ -1,0 +1,205 @@
+/* ============================================================================
+   BHPH Collections Manager PWA — Shell Mobile-First (Celulares & Tablets)
+   Navegación inferior táctil (Bottom Tab Bar) en móviles + layout fluido
+   ============================================================================ */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background-color: var(--app-bg);
+  /* Espacio para la barra táctil inferior + safe-area de iPhone / Android */
+  padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Mobile-First: Barra de navegación fija abajo al alcance del pulgar */
+.app-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 400;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--app-card-bg);
+  border-top: 1px solid var(--app-border);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.app-nav__tab {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--app-text-secondary);
+  font-weight: 600;
+  font-size: 0.68rem;
+  line-height: 1.15;
+  padding: 6px 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 3px;
+  text-decoration: none;
+  min-height: 48px;
+  -webkit-tap-highlight-color: transparent;
+  transition: all 0.15s ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-nav__tab--active {
+  background: var(--app-surface-secondary);
+  border-color: var(--app-border);
+  color: #4f46e5;
+  font-weight: 700;
+}
+
+body.dark-theme .app-nav__tab--active {
+  color: #818cf8;
+}
+
+.tab-badge {
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 0.65rem;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.app-content {
+  padding: 0.9rem;
+  flex: 1;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Breakpoint Desktop / Tablet Horizontal (>= 900px): barra horizontal superior clásica */
+@media (min-width: 900px) {
+  .app-container {
+    padding-bottom: 0;
+  }
+
+  .app-nav {
+    position: static;
+    display: flex;
+    gap: 8px;
+    padding: 0.75rem 1.5rem;
+    background: var(--app-surface-secondary);
+    border-top: none;
+    border-bottom: 1px solid var(--app-border);
+    box-shadow: none;
+  }
+
+  .app-nav__tab {
+    flex-direction: row;
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    min-height: auto;
+    gap: 8px;
+  }
+
+  .app-content {
+    padding: 1.5rem;
+  }
+}
+
+.app-loading-bar {
+  height: 3px;
+  width: 100%;
+  background: var(--app-surface-tertiary);
+  overflow: hidden;
+  position: relative;
+}
+
+.app-loading-bar__indeterminate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background: #4f46e5;
+  animation: indeterminate-bar 1.5s infinite linear;
+}
+
+@keyframes indeterminate-bar {
+  0% { left: -30%; width: 30%; }
+  50% { left: 40%; width: 50%; }
+  100% { left: 100%; width: 20%; }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 500;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+
+.modal-card {
+  background: var(--app-card-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.3);
+}
+
+@media (min-width: 640px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: 1rem;
+  }
+  .modal-card {
+    width: 480px;
+    max-width: 100%;
+    border-radius: 16px;
+    padding: 1.5rem;
+  }
+}
+
+.modal-card h2 {
+  margin: 0 0 1.25rem 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: var(--app-text-secondary);
+}
+
+.input-control {
+  width: 100%;
+  background: var(--app-surface-secondary);
+  color: var(--app-text-primary);
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  padding: 11px 12px;
+  font-size: 16px; /* Evita zoom involuntario en Safari iOS */
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 1.25rem;
+}

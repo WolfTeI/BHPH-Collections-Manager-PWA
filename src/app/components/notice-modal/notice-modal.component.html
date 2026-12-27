@@ -1,0 +1,149 @@
+<div class="modal-backdrop" (click)="close.emit()">
+  <div class="modal-card card-panel" (click)="$event.stopPropagation()">
+    <!-- Encabezado del modal -->
+    <div class="modal-header">
+      <div class="modal-header-title">
+        <span class="header-icon">📷</span>
+        <div>
+          <h3>{{ i18n.t().modals.noticeModal.title }}</h3>
+          <p class="subtitle">{{ i18n.t().modals.noticeModal.subtitle }}</p>
+        </div>
+      </div>
+      <button type="button" class="btn-icon-close" (click)="close.emit()" [title]="i18n.t().common.close">✕</button>
+    </div>
+
+    <!-- Cuerpo del formulario -->
+    <div class="modal-body">
+      <!-- Selector reactivo de cuenta Deal -->
+      <div class="form-group">
+        <label class="form-label">{{ i18n.t().modals.noticeModal.dealLabel }} <span class="required">*</span></label>
+        <app-deal-search-picker
+          [deals]="availableDeals"
+          [placeholder]="i18n.t().modals.noticeModal.dealPlaceholder"
+          (dealSelected)="onDealSelected($event)"
+        />
+        @if (selectedDealId()) {
+          <div class="deal-selected-badge">
+            {{ i18n.t().modals.noticeModal.dealAssigned }} <strong>Deal #{{ selectedDealId() }}</strong>
+          </div>
+        }
+      </div>
+
+      <div class="form-row">
+        <!-- Monto -->
+        <div class="form-group form-col">
+          <label class="form-label">{{ i18n.t().modals.noticeModal.amountLabel }} <span class="required">*</span></label>
+          <input
+            type="number"
+            class="input-control font-mono"
+            step="0.01"
+            min="0"
+            [ngModel]="amount()"
+            (ngModelChange)="amount.set($event)"
+            placeholder="0.00"
+          />
+        </div>
+
+        <!-- Canal / Medio -->
+        <div class="form-group form-col">
+          <label class="form-label">{{ i18n.t().modals.noticeModal.channelLabel }} <span class="required">*</span></label>
+          <select
+            class="input-control"
+            [ngModel]="channel()"
+            (ngModelChange)="channel.set($event)"
+          >
+            <option value="Cash App">{{ i18n.t().modals.noticeModal.channels.cashApp }}</option>
+            <option value="Zelle">{{ i18n.t().modals.noticeModal.channels.zelle }}</option>
+            <option value="Depósito ATM">{{ i18n.t().modals.noticeModal.channels.atm }}</option>
+            <option value="Transferencia">{{ i18n.t().modals.noticeModal.channels.wire }}</option>
+            <option value="Venmo">{{ i18n.t().modals.noticeModal.channels.venmo }}</option>
+            <option value="Otro">{{ i18n.t().modals.noticeModal.channels.other }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <!-- Nombre del pagador en el comprobante -->
+        <div class="form-group form-col">
+          <label class="form-label">{{ i18n.t().modals.noticeModal.payerNameLabel }}</label>
+          <input
+            type="text"
+            class="input-control"
+            [ngModel]="payerName()"
+            (ngModelChange)="payerName.set($event)"
+            [placeholder]="i18n.t().modals.noticeModal.payerNamePlaceholder"
+          />
+        </div>
+
+        <!-- Fecha del aviso -->
+        <div class="form-group form-col">
+          <label class="form-label">{{ i18n.t().modals.noticeModal.dateLabel }} <span class="required">*</span></label>
+          <input
+            type="date"
+            class="input-control"
+            [ngModel]="noticeDate()"
+            (ngModelChange)="noticeDate.set($event)"
+          />
+        </div>
+      </div>
+
+      <!-- Nota o referencia -->
+      <div class="form-group">
+        <label class="form-label">{{ i18n.t().modals.noticeModal.noteLabel }}</label>
+        <input
+          type="text"
+          class="input-control"
+          [ngModel]="referenceNote()"
+          (ngModelChange)="referenceNote.set($event)"
+          [placeholder]="i18n.t().modals.noticeModal.notePlaceholder"
+        />
+      </div>
+
+      <!-- Zona de captura de comprobante (Drag & Drop / Selector) -->
+      <div class="form-group">
+        <label class="form-label">{{ i18n.t().modals.noticeModal.photoLabel }}</label>
+        @if (imageData()) {
+          <div class="image-preview-box">
+            <img [src]="imageData()" alt="Comprobante adjunto" class="preview-img" />
+            <div class="preview-overlay">
+              <span class="preview-tag">{{ i18n.t().modals.noticeModal.photoAttached }}</span>
+              <button type="button" class="btn-remove-img" (click)="removeImage()" [title]="i18n.t().modals.noticeModal.removePhoto">
+                {{ i18n.t().modals.noticeModal.removePhoto }}
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div
+            class="dropzone-box"
+            [class.dropzone-box--dragging]="isDragging()"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave($event)"
+            (drop)="onDrop($event)"
+          >
+            <span class="dropzone-icon">📸</span>
+            <p class="dropzone-text">{{ i18n.t().modals.noticeModal.dropzoneText }}</p>
+            <label class="btn-file-select">
+              {{ i18n.t().modals.noticeModal.selectFile }}
+              <input type="file" accept="image/*" (change)="onFileSelected($event)" style="display: none;" />
+            </label>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Pie del modal -->
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" (click)="close.emit()">
+        {{ i18n.t().modals.noticeModal.cancel }}
+      </button>
+      <button
+        type="button"
+        class="btn-primary"
+        [disabled]="!isValid"
+        (click)="onSubmit()"
+      >
+        {{ i18n.t().modals.noticeModal.submit }}
+      </button>
+    </div>
+  </div>
+</div>

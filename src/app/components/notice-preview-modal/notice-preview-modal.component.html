@@ -1,0 +1,38 @@
+<div class="lightbox-backdrop" (click)="close.emit()">
+  <div class="lightbox-card" (click)="$event.stopPropagation()">
+    <!-- Encabezado con datos del comprobante -->
+    <div class="lightbox-header">
+      <div class="lightbox-title-box">
+        <span class="lightbox-icon">📸</span>
+        <div>
+          <h4>{{ i18n.t().modals.noticePreviewModal.title }}{{ notice?.deal_id }}</h4>
+          <p class="lightbox-subtitle">
+            <strong>{{ notice?.buyer_name || notice?.payer_name || i18n.t().modals.noticePreviewModal.clientFallback }}</strong>
+            • {{ notice?.channel }} • <span class="text-success">{{ notice?.amount || 0 | appCurrency }}</span>
+          </p>
+        </div>
+      </div>
+      <button type="button" class="btn-close" (click)="close.emit()" [title]="i18n.t().modals.noticePreviewModal.closeTitle">✕</button>
+    </div>
+
+    <!-- Visor de la imagen -->
+    <div class="lightbox-content">
+      @if (notice?.image_data; as img) {
+        <img [src]="img" alt="Comprobante completo" class="full-img" />
+      } @else {
+        <div class="no-img-box">
+          <span>📄</span>
+          <p>{{ i18n.t().modals.noticePreviewModal.noPhoto }}</p>
+        </div>
+      }
+    </div>
+
+    <!-- Pie con nota y referencia -->
+    @if (notice?.reference_note; as noteText) {
+      <div class="lightbox-footer">
+        <span class="note-label">{{ i18n.t().modals.noticePreviewModal.noteLabel }}</span>
+        <span class="note-text">{{ noteText }}</span>
+      </div>
+    }
+  </div>
+</div>

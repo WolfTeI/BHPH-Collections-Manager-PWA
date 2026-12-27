@@ -1,0 +1,570 @@
+<div class="dashboard-view">
+  <!-- KPIs y Gráficos del Negocio -->
+  @if (store.metrics(); as m) {
+    <!-- 1. Banner Ejecutivo de KPIs de Cartera y Rendimiento -->
+    <div class="executive-banner card-panel">
+      <div class="executive-banner__header">
+        <div class="executive-banner__title-group">
+          <span class="executive-badge">{{ i18n.t().dashboard.portfolioHealth }}</span>
+          <h3>{{ i18n.t().dashboard.portfolioHealthSub }}</h3>
+        </div>
+        <div class="executive-banner__meta">
+          <span>{{ m.total_accounts }} {{ i18n.t().dashboard.activeContractsCount }}</span>
+        </div>
+      </div>
+
+      <div class="executive-kpis-grid">
+        <div class="exec-kpi-card">
+          <div class="exec-kpi-card__icon exec-kpi-card__icon--portfolio">💼</div>
+          <div class="exec-kpi-card__content">
+            <span class="exec-kpi-card__label">{{ i18n.t().dashboard.portfolioBalance }}</span>
+            <span class="exec-kpi-card__value" appFitValue>{{ m.total_portfolio_balance | appCurrency }}</span>
+            <span class="exec-kpi-card__sub" [title]="'Capital: ' + (m.total_principal_balance | appCurrency) + ' • Interés: ' + (m.total_interest_balance | appCurrency)">
+              Cap: {{ m.total_principal_balance | appCurrency }} • Int: {{ m.total_interest_balance | appCurrency }}
+            </span>
+          </div>
+        </div>
+
+        <div class="exec-kpi-card">
+          <div class="exec-kpi-card__icon exec-kpi-card__icon--efficiency">🎯</div>
+          <div class="exec-kpi-card__content">
+            <span class="exec-kpi-card__label">{{ i18n.t().dashboard.collectionEfficiency }}</span>
+            <span class="exec-kpi-card__value" appFitValue [class.text-success]="m.collection_efficiency_rate >= 85" [class.text-warning]="m.collection_efficiency_rate < 85">
+              {{ m.collection_efficiency_rate }}%
+            </span>
+            <span class="exec-kpi-card__sub">{{ i18n.t().dashboard.monthlyProjection }}: {{ m.total_contracted_monthly | appCurrency }}</span>
+          </div>
+        </div>
+
+        <div class="exec-kpi-card">
+          <div class="exec-kpi-card__icon exec-kpi-card__icon--risk">🛡️</div>
+          <div class="exec-kpi-card__content">
+            <span class="exec-kpi-card__label">{{ i18n.t().dashboard.criticalRiskCapital }}</span>
+            <span class="exec-kpi-card__value text-danger" appFitValue>{{ m.capital_at_risk | appCurrency }}</span>
+            <span class="exec-kpi-card__sub">{{ m.tier_c_count }} {{ i18n.t().dashboard.criticalRiskSub }}</span>
+          </div>
+        </div>
+
+        <div class="exec-kpi-card">
+          <div class="exec-kpi-card__icon exec-kpi-card__icon--repo">⚖️</div>
+          <div class="exec-kpi-card__content">
+            <span class="exec-kpi-card__label">{{ i18n.t().dashboard.repoRate }}</span>
+            <span class="exec-kpi-card__value" appFitValue>{{ m.repo_rate }}%</span>
+            <span class="exec-kpi-card__sub">{{ m.count_paid_off }} / {{ m.count_repossessed }} ({{ i18n.t().dashboard.repoRateSub }})</span>
+          </div>
+        </div>
+
+        <div class="exec-kpi-card">
+          <div class="exec-kpi-card__icon exec-kpi-card__icon--pup">📦</div>
+          <div class="exec-kpi-card__content">
+            <span class="exec-kpi-card__label">{{ i18n.t().dashboard.pendingPup }}</span>
+            <span class="exec-kpi-card__value" appFitValue>{{ m.total_pup_balance | appCurrency }}</span>
+            <span class="exec-kpi-card__sub">{{ i18n.t().dashboard.pendingPupSub }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Gráficos Visuales de Aging y Perfil de Riesgo -->
+    <div class="dashboard-charts-grid">
+      <!-- Tarjeta Aging Buckets -->
+      <div class="chart-card card-panel">
+        <div class="chart-card__header">
+          <div>
+            <h4>{{ i18n.t().dashboard.agingTitle }}</h4>
+            <span class="chart-card__sub">{{ i18n.t().dashboard.agingSub }}</span>
+          </div>
+          <span class="badge badge--up-to-date">{{ getPercent(m.aging_current, m.total_accounts) }}% {{ i18n.t().dashboard.upToDate }}</span>
+        </div>
+
+        <!-- Barra segmentada visual -->
+        <div class="aging-stacked-bar">
+          <div class="aging-segment aging-segment--current" [style.width.%]="getPercent(m.aging_current, m.total_accounts)" [title]="'Current: ' + m.aging_current"></div>
+          <div class="aging-segment aging-segment--1-7" [style.width.%]="getPercent(m.aging_1_7, m.total_accounts)" [title]="'1-7: ' + m.aging_1_7"></div>
+          <div class="aging-segment aging-segment--8-15" [style.width.%]="getPercent(m.aging_8_15, m.total_accounts)" [title]="'8-15: ' + m.aging_8_15"></div>
+          <div class="aging-segment aging-segment--16-30" [style.width.%]="getPercent(m.aging_16_30, m.total_accounts)" [title]="'16-30: ' + m.aging_16_30"></div>
+          <div class="aging-segment aging-segment--31" [style.width.%]="getPercent(m.aging_31_plus, m.total_accounts)" [title]="'31+: ' + m.aging_31_plus"></div>
+        </div>
+
+        <!-- Leyenda de datos interactiva -->
+        <div class="aging-legend-grid">
+          <div class="aging-legend-item">
+            <div class="legend-indicator legend-indicator--current"></div>
+            <div class="legend-info">
+              <span class="legend-label">{{ i18n.t().dashboard.agingCurrent }}</span>
+              <strong>{{ m.aging_current }} <small>({{ getPercent(m.aging_current, m.total_accounts) }}%)</small></strong>
+            </div>
+          </div>
+          <div class="aging-legend-item">
+            <div class="legend-indicator legend-indicator--1-7"></div>
+            <div class="legend-info">
+              <span class="legend-label">{{ i18n.t().dashboard.aging1_7 }}</span>
+              <strong>{{ m.aging_1_7 }} <small>({{ getPercent(m.aging_1_7, m.total_accounts) }}%)</small></strong>
+            </div>
+          </div>
+          <div class="aging-legend-item">
+            <div class="legend-indicator legend-indicator--8-15"></div>
+            <div class="legend-info">
+              <span class="legend-label">{{ i18n.t().dashboard.aging8_15 }}</span>
+              <strong>{{ m.aging_8_15 }} <small>({{ getPercent(m.aging_8_15, m.total_accounts) }}%)</small></strong>
+            </div>
+          </div>
+          <div class="aging-legend-item">
+            <div class="legend-indicator legend-indicator--16-30"></div>
+            <div class="legend-info">
+              <span class="legend-label">{{ i18n.t().dashboard.aging16_30 }}</span>
+              <strong>{{ m.aging_16_30 }} <small>({{ getPercent(m.aging_16_30, m.total_accounts) }}%)</small></strong>
+            </div>
+          </div>
+          <div class="aging-legend-item">
+            <div class="legend-indicator legend-indicator--31"></div>
+            <div class="legend-info">
+              <span class="legend-label">{{ i18n.t().dashboard.aging31Plus }}</span>
+              <strong class="text-danger">{{ m.aging_31_plus }} <small>({{ getPercent(m.aging_31_plus, m.total_accounts) }}%)</small></strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta Calificación de Riesgo y Perfil Crediticio -->
+      <div class="chart-card card-panel">
+        <div class="chart-card__header">
+          <div>
+            <h4>{{ i18n.t().dashboard.riskProfileTitle }}</h4>
+            <span class="chart-card__sub">{{ i18n.t().dashboard.riskProfileSub }}</span>
+          </div>
+          <span class="badge badge--notice-1">{{ m.total_accounts }} {{ i18n.t().dashboard.evaluatedAccounts }}</span>
+        </div>
+
+        <!-- Barra segmentada de tiers -->
+        <div class="aging-stacked-bar">
+          <div class="aging-segment aging-segment--tier-a" [style.width.%]="getPercent(m.tier_a_count, m.total_accounts)"></div>
+          <div class="aging-segment aging-segment--tier-b" [style.width.%]="getPercent(m.tier_b_count, m.total_accounts)"></div>
+          <div class="aging-segment aging-segment--tier-c" [style.width.%]="getPercent(m.tier_c_count, m.total_accounts)"></div>
+        </div>
+
+        <!-- Tarjetas de desglose de Tiers -->
+        <div class="tier-cards-grid">
+          <div class="tier-card tier-card--a">
+            <div class="tier-card__header">
+              <span class="tier-badge-pill tier-badge-pill--a">{{ i18n.t().dashboard.tierA }}</span>
+              <span class="tier-card__pct">{{ getPercent(m.tier_a_count, m.total_accounts) }}%</span>
+            </div>
+            <span class="tier-card__count">{{ m.tier_a_count }} {{ i18n.t().dashboard.clientsCount }}</span>
+            <span class="tier-card__desc">{{ i18n.t().dashboard.tierADesc }}</span>
+          </div>
+
+          <div class="tier-card tier-card--b">
+            <div class="tier-card__header">
+              <span class="tier-badge-pill tier-badge-pill--b">{{ i18n.t().dashboard.tierB }}</span>
+              <span class="tier-card__pct">{{ getPercent(m.tier_b_count, m.total_accounts) }}%</span>
+            </div>
+            <span class="tier-card__count">{{ m.tier_b_count }} {{ i18n.t().dashboard.clientsCount }}</span>
+            <span class="tier-card__desc">{{ i18n.t().dashboard.tierBDesc }}</span>
+          </div>
+
+          <div class="tier-card tier-card--c">
+            <div class="tier-card__header">
+              <span class="tier-badge-pill tier-badge-pill--c">{{ i18n.t().dashboard.tierC }}</span>
+              <span class="tier-card__pct">{{ getPercent(m.tier_c_count, m.total_accounts) }}%</span>
+            </div>
+            <span class="tier-card__count text-danger">{{ m.tier_c_count }} {{ i18n.t().dashboard.clientsCount }}</span>
+            <span class="tier-card__desc">{{ i18n.t().dashboard.tierCDesc }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Semáforo Operativo de Cobranzas -->
+    <div class="section-divider">
+      <span>{{ i18n.t().dashboard.legalNoticeHeader }}</span>
+    </div>
+
+    <div class="metrics-grid metrics-grid--notices">
+      <div class="metric-card card-panel">
+        <span class="metric-card__label">{{ i18n.t().dashboard.totalAccounts }}</span>
+        <span class="metric-card__value">{{ m.total_accounts }}</span>
+        <span class="metric-card__sub">Deals</span>
+      </div>
+
+      <div
+        class="metric-card card-panel metric-card--notice-1 metric-card--clickable"
+        (click)="scrollToNotice('section-notice-1')"
+        [title]="noticeLabels().first"
+      >
+        <span class="metric-card__label">{{ noticeLabels().first }}</span>
+        <span class="metric-card__value">{{ m.count_first_notice }}</span>
+        <span class="metric-card__sub">
+          Total: {{ getNoticeSum(store.dealsByNotice().first) | appCurrency }}
+        </span>
+      </div>
+
+      <div
+        class="metric-card card-panel metric-card--notice-2 metric-card--clickable"
+        (click)="scrollToNotice('section-notice-2')"
+        [title]="noticeLabels().second"
+      >
+        <span class="metric-card__label">{{ noticeLabels().second }}</span>
+        <span class="metric-card__value">{{ m.count_second_notice }}</span>
+        <span class="metric-card__sub">
+          Total: {{ getNoticeSum(store.dealsByNotice().second) | appCurrency }}
+        </span>
+      </div>
+
+      <div
+        class="metric-card card-panel metric-card--notice-3 metric-card--clickable"
+        (click)="scrollToNotice('section-notice-3')"
+        [title]="noticeLabels().third"
+      >
+        <span class="metric-card__label">{{ noticeLabels().third }}</span>
+        <span class="metric-card__value">{{ m.count_third_notice }}</span>
+        <span class="metric-card__sub">
+          Total: {{ getNoticeSum(store.dealsByNotice().third) | appCurrency }}
+        </span>
+      </div>
+
+      <div
+        class="metric-card card-panel metric-card--post-third metric-card--clickable"
+        (click)="scrollToNotice('section-notice-post-third')"
+        [title]="noticeLabels().postThird"
+      >
+        <span class="metric-card__label">{{ noticeLabels().postThird }}</span>
+        <span class="metric-card__value">{{ m.count_post_third_notice }}</span>
+        <span class="metric-card__sub">
+          Total: {{ getNoticeSum(store.dealsByNotice().postThird) | appCurrency }}
+        </span>
+      </div>
+
+      <div
+        class="metric-card card-panel metric-card--final-notice metric-card--clickable"
+        (click)="scrollToNotice('section-notice-final')"
+        [title]="noticeLabels().final"
+      >
+        <span class="metric-card__label">{{ noticeLabels().final }}</span>
+        <span class="metric-card__value">{{ m.count_final_notice }}</span>
+        <span class="metric-card__sub">
+          Total: {{ getNoticeSum(store.dealsByNotice().final) | appCurrency }}
+        </span>
+      </div>
+
+      <div class="metric-card card-panel metric-card--total-due">
+        <span class="metric-card__label">{{ i18n.t().dashboard.totalPastDue }}</span>
+        <span class="metric-card__value" appFitValue>{{ m.total_past_due_amount | appCurrency }}</span>
+        <span class="metric-card__sub">{{ i18n.t().dashboard.totalPastDue }}</span>
+      </div>
+    </div>
+  }
+
+  <!-- Grupos de Semáforos de Cobranza -->
+  <div class="dashboard-sections">
+
+    <!-- Final Notice -->
+    @if (store.dealsByNotice().final.length > 0) {
+      <section id="section-notice-final" class="notice-group notice-group--final-notice">
+        <div class="notice-group__header">
+          <span class="notice-group__title">⛔ {{ noticeLabels().final }} ({{ store.dealsByNotice().final.length }})</span>
+          <span class="notice-group__hint">{{ i18n.t().dashboard.tableHeaders.finalPriorityHint }}</span>
+        </div>
+        <div class="notice-group__table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ i18n.t().dashboard.tableHeaders.dealId }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.client }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.vehicle }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.pastDue }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.dueAmount }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.nextDue }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of store.dealsByNotice().final; track d.deal_id) {
+                <tr>
+                  <td><strong>#{{ d.deal_id }}</strong></td>
+                  <td>{{ d.buyer_name }}</td>
+                  <td>{{ d.vehicle_desc }}</td>
+                  <td><span class="badge badge--final-notice">{{ d.days_past_due }} {{ i18n.t().dashboard.tableHeaders.pastDueBadge }}</span></td>
+                  <td><strong class="text-danger">{{ d.due_amount | appCurrency }}</strong></td>
+                  <td>{{ d.next_due_date | appDate }}</td>
+                  <td>
+                    <div class="dashboard-table-actions">
+                      <app-button
+                        size="sm"
+                        variant="glass"
+                        color="emerald"
+                        (clicked)="store.openWhatsApp(d)"
+                        [title]="d.whatsapp_group_url ? 'Abrir grupo de WhatsApp y copiar recordatorio' : 'Abrir chat en WhatsApp'"
+                      >
+                        {{ d.whatsapp_group_url ? '👥 Grupo' : ('💬 ' + i18n.t().reminders.openWhatsApp) }}
+                      </app-button>
+                      <app-button
+                        size="sm"
+                        variant="glass"
+                        color="slate"
+                        (clicked)="onCopyCustomerMessage(d)"
+                        title="Copiar texto formal de cobro"
+                      >
+                        {{ store.copiedId() === d.deal_id ? ('✓ ' + i18n.t().dashboard.copied) : ('📋 ' + i18n.t().dashboard.copyWhatsApp) }}
+                      </app-button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- Post-3rd Notice -->
+    @if (store.dealsByNotice().postThird.length > 0) {
+      <section id="section-notice-post-third" class="notice-group notice-group--post-third">
+        <div class="notice-group__header">
+          <span class="notice-group__title">🚨 {{ noticeLabels().postThird }} ({{ store.dealsByNotice().postThird.length }})</span>
+          <span class="notice-group__hint">{{ i18n.t().dashboard.tableHeaders.postThirdPriorityHint }}</span>
+        </div>
+        <div class="notice-group__table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ i18n.t().dashboard.tableHeaders.dealId }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.client }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.vehicle }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.pastDue }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.dueAmount }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.nextDue }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of store.dealsByNotice().postThird; track d.deal_id) {
+                <tr>
+                  <td><strong>#{{ d.deal_id }}</strong></td>
+                  <td>{{ d.buyer_name }}</td>
+                  <td>{{ d.vehicle_desc }}</td>
+                  <td><span class="badge badge--post-third">{{ d.days_past_due }} {{ i18n.t().dashboard.tableHeaders.pastDueBadge }}</span></td>
+                  <td><strong class="text-danger">{{ d.due_amount | appCurrency }}</strong></td>
+                  <td>{{ d.next_due_date | appDate }}</td>
+                  <td>
+                    <div class="dashboard-table-actions">
+                      <app-button
+                        size="sm"
+                        variant="glass"
+                        color="emerald"
+                        (clicked)="store.openWhatsApp(d)"
+                        [title]="d.whatsapp_group_url ? 'Abrir grupo de WhatsApp y copiar recordatorio' : 'Abrir chat en WhatsApp'"
+                      >
+                        {{ d.whatsapp_group_url ? '👥 Grupo' : ('💬 ' + i18n.t().reminders.openWhatsApp) }}
+                      </app-button>
+                      <app-button
+                        size="sm"
+                        variant="glass"
+                        color="slate"
+                        (clicked)="onCopyCustomerMessage(d)"
+                        title="Copiar texto formal de cobro"
+                      >
+                        {{ store.copiedId() === d.deal_id ? ('✓ ' + i18n.t().dashboard.copied) : ('📋 ' + i18n.t().dashboard.copyWhatsApp) }}
+                      </app-button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- 3rd Notice -->
+    @if (store.dealsByNotice().third.length > 0) {
+      <section id="section-notice-3" class="notice-group notice-group--notice-3">
+        <div class="notice-group__header">
+          <span class="notice-group__title">🔴 {{ noticeLabels().third }} ({{ store.dealsByNotice().third.length }})</span>
+        </div>
+        <div class="notice-group__table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ i18n.t().dashboard.tableHeaders.dealId }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.client }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.vehicle }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.pastDue }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.dueAmount }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.nextDue }}</th>
+                <th>{{ i18n.t().dashboard.tableHeaders.action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of store.dealsByNotice().third; track d.deal_id) {
+                <tr>
+                  <td><strong>#{{ d.deal_id }}</strong></td>
+                  <td>{{ d.buyer_name }}</td>
+                  <td>{{ d.vehicle_desc }}</td>
+                  <td><span class="badge badge--notice-3">{{ d.days_past_due }} {{ i18n.t().dashboard.tableHeaders.pastDueBadge }}</span></td>
+                  <td><strong class="text-danger">{{ d.due_amount | appCurrency }}</strong></td>
+                  <td>{{ d.next_due_date | appDate }}</td>
+                  <td>
+                    <div class="dashboard-table-actions">
+                      <app-button
+                        size="sm"
+                        variant="glass"
+                        color="emerald"
+                        (clicked)="store.openWhatsApp(d)"
+                        [title]="d.whatsapp_group_url ? 'Abrir grupo de WhatsApp y copiar recordatorio' : 'Abrir chat en WhatsApp'"
+                      >
+                        {{ d.whatsapp_group_url ? '👥 Grupo' : ('💬 ' + i18n.t().reminders.openWhatsApp) }}
+                      </app-button>
+                      <app-button
+                        size="sm"
+                        variant="glass"
+                        color="slate"
+                        (clicked)="onCopyCustomerMessage(d)"
+                        title="Copiar texto formal de cobro"
+                      >
+                        {{ store.copiedId() === d.deal_id ? ('✓ ' + i18n.t().dashboard.copied) : ('📋 ' + i18n.t().dashboard.copyWhatsApp) }}
+                      </app-button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- 2nd Notice & 1st Notice en Doble Columna -->
+    <div class="notices-dual-grid">
+      @if (store.dealsByNotice().second.length > 0) {
+        <section id="section-notice-2" class="notice-group notice-group--notice-2">
+          <div class="notice-group__header">
+            <span class="notice-group__title">🟠 {{ noticeLabels().second }} ({{ store.dealsByNotice().second.length }})</span>
+          </div>
+          <div class="notice-group__table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>{{ i18n.t().dashboard.tableHeaders.dealId }}</th>
+                  <th>{{ i18n.t().dashboard.tableHeaders.client }}</th>
+                  <th>{{ i18n.t().dashboard.tableHeaders.dueAmount }}</th>
+                  <th>{{ i18n.t().dashboard.tableHeaders.action }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of store.dealsByNotice().second; track d.deal_id) {
+                  <tr>
+                    <td><strong>#{{ d.deal_id }}</strong></td>
+                    <td>{{ d.buyer_name }}</td>
+                    <td>{{ d.due_amount | appCurrency }}</td>
+                    <td>
+                      <div class="dashboard-table-actions">
+                        <app-button
+                          size="sm"
+                          variant="glass"
+                          color="emerald"
+                          (clicked)="store.openWhatsApp(d)"
+                          [title]="d.whatsapp_group_url ? 'Abrir grupo de WhatsApp' : 'Abrir chat en WhatsApp'"
+                        >
+                          {{ d.whatsapp_group_url ? '👥 Grupo' : '💬 WhatsApp' }}
+                        </app-button>
+                        <app-button
+                          size="sm"
+                          variant="glass"
+                          color="slate"
+                          (clicked)="onCopyCustomerMessage(d)"
+                          [title]="store.copiedId() === d.deal_id ? i18n.t().dashboard.copied : i18n.t().dashboard.copyWhatsApp"
+                        >
+                          {{ store.copiedId() === d.deal_id ? '✓' : '📋 Copiar' }}
+                        </app-button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      @if (store.dealsByNotice().first.length > 0) {
+        <section id="section-notice-1" class="notice-group notice-group--notice-1">
+          <div class="notice-group__header">
+            <span class="notice-group__title">🟡 {{ noticeLabels().first }} ({{ store.dealsByNotice().first.length }})</span>
+          </div>
+          <div class="notice-group__table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>{{ i18n.t().dashboard.tableHeaders.dealId }}</th>
+                  <th>{{ i18n.t().dashboard.tableHeaders.client }}</th>
+                  <th>{{ i18n.t().dashboard.tableHeaders.dueAmount }}</th>
+                  <th>{{ i18n.t().dashboard.tableHeaders.action }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of store.dealsByNotice().first; track d.deal_id) {
+                  <tr>
+                    <td><strong>#{{ d.deal_id }}</strong></td>
+                    <td>{{ d.buyer_name }}</td>
+                    <td>{{ d.due_amount | appCurrency }}</td>
+                    <td>
+                      <div class="dashboard-table-actions">
+                        <app-button
+                          size="sm"
+                          variant="glass"
+                          color="emerald"
+                          (clicked)="store.openWhatsApp(d)"
+                          [title]="d.whatsapp_group_url ? 'Abrir grupo de WhatsApp' : 'Abrir chat en WhatsApp'"
+                        >
+                          {{ d.whatsapp_group_url ? '👥 Grupo' : '💬 WhatsApp' }}
+                        </app-button>
+                        <app-button
+                          size="sm"
+                          variant="glass"
+                          color="slate"
+                          (clicked)="onCopyCustomerMessage(d)"
+                          [title]="store.copiedId() === d.deal_id ? i18n.t().dashboard.copied : i18n.t().dashboard.copyWhatsApp"
+                        >
+                          {{ store.copiedId() === d.deal_id ? '✓' : '📋 Copiar' }}
+                        </app-button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+    </div>
+
+    <!-- Cuentas que vencen pronto (Due Soon) -->
+    @if (store.dealsByNotice().dueSoon.length > 0) {
+      <section class="notice-group notice-group--up-to-date">
+        <div class="notice-group__header">
+          <span class="notice-group__title">🟢 {{ i18n.t().dashboard.dueSoon }} ({{ store.dealsByNotice().dueSoon.length }})</span>
+          <span class="notice-group__hint">{{ i18n.t().dashboard.dueSoonSubtitle }}</span>
+        </div>
+        <div class="due-soon-grid">
+          @for (d of store.dealsByNotice().dueSoon; track d.deal_id) {
+            <div class="due-soon-card card-panel" (click)="onSelectDeal(d)">
+              <div class="due-soon-card__header">
+                <strong>{{ d.buyer_name }}</strong>
+                <span class="badge badge--up-to-date">#{{ d.deal_id }}</span>
+              </div>
+              <div class="due-soon-card__details">
+                <span>{{ d.vehicle_desc }}</span>
+                <div class="due-amount-line">
+                  <span>{{ i18n.t().dashboard.tableHeaders.nextDue }}: {{ d.next_due_date | appDate }}</span>
+                  <strong>{{ d.contracted_payment | appCurrency }}</strong>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+  </div>
+</div>

@@ -1,0 +1,286 @@
+<div class="modal-backdrop" (click)="close.emit()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <header class="modal-header">
+      <div class="modal-header__title">
+        <span class="header-icon" aria-hidden="true">➕</span>
+        <div>
+          <h3>Nuevo Contrato / Cuenta Manual</h3>
+          <p class="subtitle">Dar de alta un nuevo cliente y vehículo financiado en el sistema</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="btn-close"
+        (click)="close.emit()"
+        title="Cancelar"
+        aria-label="Cerrar modal"
+      >
+        ✕
+      </button>
+    </header>
+
+    <!-- Formulario -->
+    <form (ngSubmit)="onSubmit()" class="modal-body">
+      <!-- Ficha de la Cuenta -->
+      <div class="section-divider">
+        <span>Información del Cliente y Contrato</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="create-deal-id" class="form-label">
+            Número de Cuenta (Deal #) *
+          </label>
+          <input
+            id="create-deal-id"
+            type="text"
+            class="form-control"
+            placeholder="ej: 601"
+            [ngModel]="dealId()"
+            (ngModelChange)="dealId.set($event)"
+            name="dealId"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="create-buyer-name" class="form-label">
+            Nombre Completo del Comprador *
+          </label>
+          <input
+            id="create-buyer-name"
+            type="text"
+            class="form-control"
+            placeholder="ej: Juan Carlos Pérez"
+            [ngModel]="buyerName()"
+            (ngModelChange)="buyerName.set($event)"
+            name="buyerName"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="create-phone" class="form-label">
+            Teléfono Móvil (WhatsApp)
+          </label>
+          <input
+            id="create-phone"
+            type="text"
+            class="form-control"
+            placeholder="ej: (305) 555-0199"
+            [ngModel]="phone()"
+            (ngModelChange)="phone.set($event)"
+            name="phone"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="create-email" class="form-label">
+            Correo Electrónico
+          </label>
+          <input
+            id="create-email"
+            type="email"
+            class="form-control"
+            placeholder="ej: cliente@correo.com"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            name="email"
+          />
+        </div>
+      </div>
+
+      <!-- Enlace del Grupo de WhatsApp -->
+      <div class="form-group">
+        <label for="create-whatsapp-group" class="form-label">
+          👥 Enlace del Grupo de WhatsApp (Opcional)
+        </label>
+        <input
+          id="create-whatsapp-group"
+          type="url"
+          class="form-control"
+          placeholder="https://chat.whatsapp.com/..."
+          [ngModel]="whatsappGroupUrl()"
+          (ngModelChange)="whatsappGroupUrl.set($event)"
+          name="whatsappGroupUrl"
+        />
+        <small class="form-hint" style="color: #94a3b8; font-size: 0.8rem; margin-top: 4px; display: block;">
+          Pegá acá el enlace de invitación al grupo del cliente para que los botones de WhatsApp abran directamente el grupo.
+        </small>
+      </div>
+
+      <!-- Ficha del Vehículo -->
+      <div class="section-divider">
+        <span>Datos del Vehículo Financiado</span>
+      </div>
+
+      <div class="form-group">
+        <label for="create-vehicle" class="form-label">
+          Vehículo (Año Marca Modelo) *
+        </label>
+        <input
+          id="create-vehicle"
+          type="text"
+          class="form-control"
+          placeholder="ej: 2017 Nissan Altima SV"
+          [ngModel]="vehicleDesc()"
+          (ngModelChange)="vehicleDesc.set($event)"
+          name="vehicleDesc"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="create-stock" class="form-label">
+            Stock #
+          </label>
+          <input
+            id="create-stock"
+            type="text"
+            class="form-control"
+            placeholder="ej: STK-8821"
+            [ngModel]="stockNo()"
+            (ngModelChange)="stockNo.set($event)"
+            name="stockNo"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="create-vin" class="form-label">
+            Número de VIN
+          </label>
+          <input
+            id="create-vin"
+            type="text"
+            class="form-control font-mono"
+            placeholder="ej: 1N4AL3AP8HN..."
+            [ngModel]="vin()"
+            (ngModelChange)="vin.set($event)"
+            name="vin"
+          />
+        </div>
+      </div>
+
+      <!-- Condiciones Financieras -->
+      <div class="section-divider">
+        <span>Condiciones Financieras y Cuotas</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="create-date" class="form-label">
+            Fecha de Contrato
+          </label>
+          <input
+            id="create-date"
+            type="date"
+            class="form-control"
+            [ngModel]="dealDate()"
+            (ngModelChange)="dealDate.set($event)"
+            name="dealDate"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="create-balance" class="form-label">
+            Saldo Total Financiado ($)
+          </label>
+          <input
+            id="create-balance"
+            type="number"
+            step="0.01"
+            class="form-control"
+            [ngModel]="totalBalance()"
+            (ngModelChange)="totalBalance.set($event)"
+            name="totalBalance"
+          />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="create-payment" class="form-label">
+            Cuota Regular Pactada ($)
+          </label>
+          <input
+            id="create-payment"
+            type="number"
+            step="0.01"
+            class="form-control"
+            [ngModel]="contractedPayment()"
+            (ngModelChange)="contractedPayment.set($event)"
+            name="contractedPayment"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="create-due" class="form-label">
+            Primer Vencimiento
+          </label>
+          <input
+            id="create-due"
+            type="date"
+            class="form-control"
+            [ngModel]="nextDueDate()"
+            (ngModelChange)="nextDueDate.set($event)"
+            name="nextDueDate"
+          />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="create-due-amount" class="form-label">
+            Monto Exigible Inicial ($)
+          </label>
+          <input
+            id="create-due-amount"
+            type="number"
+            step="0.01"
+            class="form-control"
+            [ngModel]="dueAmount()"
+            (ngModelChange)="dueAmount.set($event)"
+            name="dueAmount"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="create-down-payment" class="form-label">
+            Saldo Down Payment (PUP) ($)
+          </label>
+          <input
+            id="create-down-payment"
+            type="number"
+            step="0.01"
+            class="form-control"
+            placeholder="0.00"
+            [ngModel]="downPaymentBalance()"
+            (ngModelChange)="downPaymentBalance.set($event)"
+            name="downPaymentBalance"
+          />
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="modal-footer">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="close.emit()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn-primary"
+        >
+          💾 Guardar Contrato
+        </button>
+      </footer>
+    </form>
+  </div>
+</div>

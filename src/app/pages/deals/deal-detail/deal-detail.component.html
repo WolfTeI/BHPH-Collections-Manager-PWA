@@ -1,0 +1,520 @@
+<div class="deal-detail">
+  <!-- Botón Volver -->
+  <app-button variant="glass" color="slate" size="sm" (clicked)="onBackToList()">
+    {{ i18n.t().deals.backToList }}
+  </app-button>
+
+  <!-- Tarjeta Hero del Cliente & Vehículo -->
+  <div class="card-panel deal-hero">
+    <div class="deal-hero__header">
+      <div class="deal-hero__identity">
+        <h2 class="deal-hero__title">{{ deal.buyer_name }}</h2>
+        <div class="deal-hero__subtitle">
+          <span class="deal-hero__id">Deal #{{ deal.deal_id }}</span>
+          <span class="deal-hero__dot">•</span>
+          <span class="deal-hero__vehicle">{{ deal.vehicle_desc }}</span>
+          <span class="deal-hero__specs">
+            ({{ i18n.t().deals.stockLabel }}: {{ deal.stock_no || 'N/A' }} | {{ i18n.t().deals.vinLabel }}: 
+            @if (deal.vin) {
+              <span class="font-mono font-bold">{{ deal.vin }}</span>
+            } @else {
+              <button type="button" class="btn-link-action" (click)="onEditCustomer(deal)" title="Cargar VIN de la unidad">
+                ✏️ Cargar VIN
+              </button>
+            }
+            )
+          </span>
+        </div>
+      </div>
+
+      <div class="deal-hero__badges">
+        @if (deal.reputation_tier === 'TierA') {
+          <span class="badge-icon badge-icon--tier-a" [title]="'Score: ' + deal.reputation_score + '/100 | Gracia: ' + deal.grace_days + 'd'">
+            <svg class="tier-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </span>
+        } @else if (deal.reputation_tier === 'TierB') {
+          <span class="badge-icon badge-icon--tier-b" [title]="'Score: ' + deal.reputation_score + '/100 | Gracia: ' + deal.grace_days + 'd'">
+            <svg class="tier-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        } @else {
+          <span class="badge-icon badge-icon--tier-c" [title]="'Score: ' + deal.reputation_score + '/100 | Gracia: 0d'">
+            <svg class="tier-svg tier-svg--c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </span>
+        }
+
+        <span
+          class="badge"
+          [class.badge--up-to-date]="deal.status === 'Active'"
+          [class.badge--notice-3]="deal.status === 'Delinquent'"
+          [class.badge--urgent-repo]="deal.status === 'InRepo' || deal.status === 'ChargedOff'"
+          [class.badge--paid-off]="deal.status === 'PaidOff'"
+          [class.badge--repossessed]="deal.status === 'Repossessed'"
+          [class.badge--neutral]="deal.status === 'Cancelled'"
+          [class.badge--bulk]="deal.status === 'Bulk'"
+        >
+          {{ 
+            deal.status === 'Bulk' ? '📦 CARTERA CEDIDA (BULK)' : 
+            (deal.status === 'InRepo' ? '🚨 EN PROCESO DE EMBARGO' : 
+            (deal.status === 'ChargedOff' ? '⚠️ CASTIGADA (CHARGE OFF)' : 
+            (deal.status === 'Cancelled' ? '❌ CONTRATO CANCELADO' : 
+            (deal.status === 'PaidOff' ? i18n.t().deals.statusPaidOff : 
+            (deal.status === 'Repossessed' ? i18n.t().deals.statusRepossessed : 
+            (deal.status === 'Active' ? i18n.t().deals.statusActive : i18n.t().deals.statusDelinquent)))))) 
+          }}
+        </span>
+
+        @if (deal.status !== 'PaidOff' && deal.status !== 'Repossessed' && deal.status !== 'ChargedOff' && deal.status !== 'Cancelled' && deal.days_past_due > 0) {
+          <span class="badge badge--urgent-repo">
+            {{ deal.days_past_due }} {{ i18n.t().deals.daysPastDueBadge }}
+          </span>
+        }
+
+        <app-button
+          variant="glass"
+          color="indigo"
+          size="sm"
+          (clicked)="onEditCustomer(deal)"
+          [title]="i18n.t().deals.editClientBtn"
+        >
+          {{ i18n.t().deals.editClientBtn }}
+        </app-button>
+      </div>
+    </div>
+
+    <!-- Barra de Contacto y Perfil Crediticio -->
+    <div class="deal-contact-bar">
+      <div class="contact-pill contact-pill--clickable" (click)="callPhone(deal)" title="Llamar o configurar teléfono">
+        <span class="contact-pill__icon">📞</span>
+        <span class="contact-pill__label">{{ i18n.t().deals.contactPhone }}:</span>
+        <span class="contact-pill__value" [class.contact-pill__value--empty]="!deal.phone">
+          {{ deal.phone || 'No registrado ✏️' }}
+        </span>
+      </div>
+
+      <div class="contact-pill contact-pill--clickable" (click)="sendEmail(deal)" title="Enviar correo o configurar email">
+        <span class="contact-pill__icon">✉️</span>
+        <span class="contact-pill__label">{{ i18n.t().deals.contactEmail }}:</span>
+        <span class="contact-pill__value" [class.contact-pill__value--empty]="!deal.email">
+          {{ deal.email || 'No registrado ✏️' }}
+        </span>
+      </div>
+
+      <div
+        class="contact-pill contact-pill--clickable"
+        (click)="onEditWhatsAppGroup(deal)"
+        [title]="deal.whatsapp_group_url ? 'Grupo de WhatsApp vinculado. Clic para editar enlace.' : 'Vincular enlace del grupo de WhatsApp'"
+      >
+        <span class="contact-pill__icon">👥</span>
+        <span class="contact-pill__label">Grupo WhatsApp:</span>
+        <span class="contact-pill__value" [class.contact-pill__value--empty]="!deal.whatsapp_group_url">
+          {{ deal.whatsapp_group_url ? 'Vinculado 🔗' : 'Sin vincular ✏️' }}
+        </span>
+      </div>
+
+      <div class="contact-pill contact-pill--info">
+        <span class="contact-pill__icon">⭐</span>
+        <span class="contact-pill__label">{{ i18n.t().deals.reputationScore }}:</span>
+        <span class="contact-pill__value">{{ deal.reputation_score }}/100</span>
+      </div>
+
+      <div class="contact-pill contact-pill--info">
+        <span class="contact-pill__icon">🛡️</span>
+        <span class="contact-pill__label">{{ i18n.t().deals.graceDays }}:</span>
+        <span class="contact-pill__value">{{ deal.grace_days }} días</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel de Promesa de Pago Activa (PTP Card) -->
+  @if (store.getPtpStatus(deal); as ptp) {
+    @if (ptp.type === 'ACTIVE' || ptp.type === 'BROKEN') {
+      <div
+        class="ptp-card card-panel"
+        [class.ptp-card--active]="ptp.type === 'ACTIVE'"
+        [class.ptp-card--broken]="ptp.type === 'BROKEN'"
+      >
+        <div class="ptp-card__content">
+          <div class="ptp-card__badge-wrap">
+            <span class="ptp-card__indicator"></span>
+            <h3 class="ptp-card__title">
+              {{ ptp.type === 'ACTIVE' ? ('🤝 ' + i18n.t().deals.ptpActiveBanner) : ('⚠️ ' + i18n.t().deals.ptpBrokenBanner) }}
+            </h3>
+          </div>
+          <div class="ptp-card__details">
+            <div class="ptp-detail-item">
+              <span class="ptp-label">{{ i18n.t().deals.ptpPromisedDate }}:</span>
+              <strong class="ptp-val">{{ ptp.date | appDate }}</strong>
+            </div>
+            @if (deal.active_arrangement?.note) {
+              <div class="ptp-detail-item">
+                <span class="ptp-label">{{ i18n.t().deals.ptpNote }}:</span>
+                <span class="ptp-val font-mono">{{ deal.active_arrangement!.note }}</span>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="ptp-card__actions">
+          <button type="button" class="btn-action-ptp" (click)="store.openPtpModal(deal)">
+            🔄 {{ i18n.t().deals.ptpBtn }}
+          </button>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- Matriz Financiera & Contractual Completa -->
+  <div class="card-panel financial-matrix">
+    <div class="matrix-grid">
+      <div class="metric-box">
+        <span class="label">{{ i18n.t().deals.contractedPayment }}</span>
+        <strong class="val-highlight">{{ deal.contracted_payment | appCurrency }}</strong>
+      </div>
+      <div class="metric-box metric-box--cadence">
+        <span class="label">📅 Frecuencia Pactada</span>
+        <select
+          class="cadence-select"
+          [value]="deal.payment_frequency || 'BIWEEKLY'"
+          (change)="onChangeCadence(deal.deal_id, $event)"
+          title="Cambiar frecuencia pactada de cobro para esta cuenta"
+        >
+          <option value="BIWEEKLY">Quincenal (Cada 14d)</option>
+          <option value="WEEKLY">Semanal (Cada 7d)</option>
+          <option value="MONTHLY">Mensual (Día fijo mes)</option>
+        </select>
+      </div>
+      <div class="metric-box">
+        <span class="label">{{ i18n.t().deals.dueAmountLabel }}</span>
+        <strong class="text-danger val-highlight">{{ deal.due_amount | appCurrency }}</strong>
+      </div>
+      <div class="metric-box">
+        <span class="label">{{ i18n.t().deals.nextDueLabel }}</span>
+        <strong class="val-highlight">{{ deal.next_due_date | appDate }}</strong>
+      </div>
+      <div class="metric-box">
+        <span class="label">{{ i18n.t().deals.remainingPayments }}</span>
+        <strong class="val-highlight">{{ deal.remaining_payments }}</strong>
+      </div>
+      <div class="metric-box">
+        <span class="label">{{ i18n.t().deals.table.daysPastDue }}</span>
+        <strong [class.text-danger]="deal.days_past_due > 0" class="val-highlight">{{ deal.days_past_due }} d</strong>
+      </div>
+      <div class="metric-box">
+        <span class="label">{{ i18n.t().deals.principalBalanceLabel }}</span>
+        <strong>{{ deal.principal_balance | appCurrency }}</strong>
+      </div>
+      <div class="metric-box">
+        <span class="label">{{ i18n.t().deals.interestBalance }}</span>
+        <strong>{{ deal.interest_balance | appCurrency }}</strong>
+      </div>
+      <div class="metric-box">
+        <span class="label">{{ i18n.t().deals.downPaymentBalance }}</span>
+        <strong>{{ deal.down_payment_balance | appCurrency }}</strong>
+      </div>
+      <div class="metric-box metric-box--featured">
+        <span class="label">{{ i18n.t().deals.totalBalanceLabel }}</span>
+        <strong class="text-primary val-highlight">{{ deal.total_balance | appCurrency }}</strong>
+      </div>
+      <div class="metric-box">
+        <span class="label">{{ i18n.t().deals.dealDate }}</span>
+        <strong>{{ deal.deal_date | appDate }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tarjeta de Seguro Automotriz & Póliza de la Unidad -->
+  <div class="card-panel insurance-panel">
+    <div class="insurance-panel__header">
+      <div class="insurance-panel__title-wrap">
+        <h3>{{ i18n.t().deals.insuranceCardTitle }}</h3>
+        <span
+          class="badge"
+          [class.badge--up-to-date]="deal.insurance_status === 'Active' || !deal.insurance_status"
+          [class.badge--notice-2]="deal.insurance_status === 'DueSoon'"
+          [class.badge--notice-3]="deal.insurance_status === 'Expired'"
+          [class.badge--urgent-repo]="deal.insurance_status === 'Canceled'"
+        >
+          {{ deal.insurance_status === 'Canceled' ? '⚠️ CANCELADO (INTIMADO 24H)' : (deal.insurance_status === 'Expired' ? '🔴 VENCIDO' : (deal.insurance_status === 'DueSoon' ? '🟡 PRÓXIMO A VENCER' : '🟢 ACTIVO / VIGENTE')) }}
+        </span>
+      </div>
+
+      <div class="insurance-panel__actions">
+        <app-button
+          variant="glass"
+          color="sky"
+          size="sm"
+          (clicked)="onEditInsurance(deal)"
+          [title]="i18n.t().deals.editInsuranceBtn"
+        >
+          {{ i18n.t().deals.editInsuranceBtn }}
+        </app-button>
+      </div>
+    </div>
+
+    <div class="insurance-grid">
+      <div class="insurance-box">
+        <span class="label">{{ i18n.t().deals.insuranceCompany }}</span>
+        <strong>{{ deal.insurance_company || 'No registrada' }}</strong>
+      </div>
+      <div class="insurance-box">
+        <span class="label">{{ i18n.t().deals.insurancePolicy }}</span>
+        <strong class="font-mono">{{ deal.insurance_policy_no || 'No registrada' }}</strong>
+      </div>
+      <div class="insurance-box">
+        <span class="label">{{ i18n.t().deals.insuranceDueDate }}</span>
+        <strong>{{ deal.insurance_due_date ? (deal.insurance_due_date | appDate) : 'Pendiente' }}</strong>
+      </div>
+      <div class="insurance-box insurance-box--actions">
+        <span class="label">Avisos Oficiales de Póliza</span>
+        <div class="insurance-btn-group">
+          <app-button
+            variant="glass"
+            color="emerald"
+            size="sm"
+            icon="💬"
+            (clicked)="onOpenInsuranceCanceledWhatsApp(deal)"
+            title="Enviar WhatsApp oficial: We received a notice that your insurance has been canceled..."
+          >
+            WhatsApp 24h
+          </app-button>
+          <app-button
+            variant="glass"
+            color="slate"
+            size="sm"
+            [icon]="store.copiedId() === ('ins_' + deal.deal_id) ? '✓' : '📋'"
+            (clicked)="onCopyInsuranceCanceledMessage(deal)"
+            title="Copiar texto formal de intimación"
+          >
+            {{ store.copiedId() === ('ins_' + deal.deal_id) ? '¡Copiado!' : 'Copiar Aviso' }}
+          </app-button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de Acciones Segmentada -->
+  <div class="card-panel actions-section">
+    <!-- Grupo 1: Cobranza Directa -->
+    <div class="action-group">
+      <span class="action-group__title">💰 {{ i18n.t().deals.collectionActions }}</span>
+      <div class="action-group__buttons">
+        @if (deal.status !== 'PaidOff' && deal.status !== 'Repossessed') {
+          <app-button variant="glass" color="purple" (clicked)="onOpenManualPayment(deal.deal_id)">
+            {{ i18n.t().deals.recordPaymentBtn }}
+          </app-button>
+          <app-button variant="glass" color="teal" (clicked)="store.openPtpModal(deal)" title="Pactar o renovar promesa de pago">
+            {{ i18n.t().deals.ptpBtn }}
+          </app-button>
+          <app-button variant="glass" color="amber" (clicked)="store.openCalibrateModal(deal)" title="Ajustar saldo o mora de corte">
+            {{ i18n.t().deals.calibrateBtn }}
+          </app-button>
+        }
+      </div>
+    </div>
+
+    <!-- Grupo 2: Ciclo de Vida -->
+    <div class="action-group action-group--lifecycle">
+      <span class="action-group__title">⚖️ {{ i18n.t().deals.lifecycleActions }}</span>
+      <div class="action-group__grid">
+        @if (deal.status === 'Bulk') {
+          <app-button
+            color="amber"
+            icon="↩"
+            width="100%"
+            style="grid-column: 1 / -1;"
+            (clicked)="onRevertBulk(deal)"
+            title="Revertir cesión de cartera (Buy-Back) y devolver dinero a la agencia"
+          >
+            Revertir de Bulk (Buy-Back)
+          </app-button>
+        } @else if (deal.status !== 'PaidOff' && deal.status !== 'Repossessed' && deal.status !== 'ChargedOff' && deal.status !== 'Cancelled') {
+          <app-button
+            color="emerald"
+            width="100%"
+            (clicked)="onMarkPaidOff(deal)"
+            title="Liquidar cuenta por pago total al 100% (Pay-Off)"
+          >
+            {{ i18n.t().deals.markPayoffBtn }}
+          </app-button>
+          <app-button
+            color="indigo"
+            icon="📦"
+            width="100%"
+            (clicked)="store.openAssignBulkModal(deal)"
+            title="Ceder cuenta en paquete de cesión de cartera a agencia de cobro (Bulk)"
+          >
+            Asignar a Bulk
+          </app-button>
+          @if (deal.status === 'InRepo') {
+            <app-button
+              color="blue"
+              icon="✅"
+              width="100%"
+              (clicked)="onConfirmUnitRepossessed(deal)"
+              title="Confirmar ingreso físico del auto recuperado al lote/depósito"
+            >
+              Asentar Repo
+            </app-button>
+            <app-button
+              color="amber"
+              icon="🛑"
+              width="100%"
+              (clicked)="onAbortRepossession(deal)"
+              title="Abortar embargo por acuerdo o arreglo de regularización de pago"
+            >
+              Abortar Repo
+            </app-button>
+          } @else {
+            <app-button
+              color="rose"
+              width="100%"
+              (clicked)="onStartRepossession(deal)"
+              title="Iniciar orden de embargo/recupero vehicular sin cerrar la cuenta"
+            >
+              {{ i18n.t().deals.markRepoBtn }}
+            </app-button>
+          }
+          <app-button
+            color="amber"
+            width="100%"
+            (clicked)="onMarkChargedOff(deal)"
+            title="Declarar cuenta incobrable y castigar de la cartera activa (Charge-Off)"
+          >
+            {{ i18n.t().deals.markChargeOffBtn }}
+          </app-button>
+          <app-button
+            color="slate"
+            width="100%"
+            (clicked)="onMarkCancelled(deal)"
+            title="Anular o rescindir formalmente el contrato"
+          >
+            {{ i18n.t().deals.markCancelledBtn }}
+          </app-button>
+        } @else {
+          <app-button
+            color="purple"
+            icon="↩"
+            width="100%"
+            style="grid-column: 1 / -1;"
+            (clicked)="onReactivateDeal(deal)"
+            title="Revertir estado inactivo y reactivar el contrato para continuar cobrándolo"
+          >
+            {{ deal.status === 'PaidOff' ? 'Revertir Liquidación' : 'Reactivar Contrato' }}
+          </app-button>
+        }
+        <app-button
+          color="indigo"
+          width="100%"
+          (clicked)="onOpenContractModal(deal)"
+          title="Ver cronograma y cuotas de enganche diferido (PUP)"
+        >
+          {{ i18n.t().deals.viewPupScheduleBtn }}
+        </app-button>
+        <app-button
+          color="sky"
+          width="100%"
+          (clicked)="onDownloadStatementPdf(deal)"
+          title="Descargar estado de cuenta oficial del cliente en PDF"
+        >
+          {{ i18n.t().deals.downloadStatementPdf }}
+        </app-button>
+      </div>
+    </div>
+
+    <!-- Grupo 3: Comunicaciones -->
+    @if (deal.status !== 'PaidOff' && deal.status !== 'Repossessed' && deal.status !== 'ChargedOff' && deal.status !== 'Cancelled') {
+      <div class="action-group">
+        <span class="action-group__title">💬 {{ i18n.t().deals.commActions }}</span>
+        <div class="action-group__buttons">
+          <app-button
+            variant="glass"
+            color="emerald"
+            [icon]="deal.whatsapp_group_url ? '👥' : '💬'"
+            (clicked)="store.openWhatsApp(deal)"
+            [title]="deal.whatsapp_group_url ? 'Abrir grupo de WhatsApp y copiar recordatorio' : 'Abrir chat en WhatsApp Desktop'"
+          >
+            {{ deal.whatsapp_group_url ? 'Grupo WhatsApp' : 'WhatsApp' }}
+          </app-button>
+          <app-button
+            variant="glass"
+            color="slate"
+            [icon]="store.copiedId() === deal.deal_id ? '✓' : '📋'"
+            (clicked)="onCopyCustomerMessage(deal)"
+          >
+            {{ store.copiedId() === deal.deal_id ? i18n.t().dashboard.copied : i18n.t().dashboard.copyWhatsApp }}
+          </app-button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Historial de Pagos Aplicados -->
+  <div class="card-panel payments-section">
+    <div class="section-title-wrap">
+      <h3>{{ i18n.t().deals.paymentsHistory }}</h3>
+    </div>
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ i18n.t().deals.paymentsTable.date }}</th>
+            <th>{{ i18n.t().deals.paymentsTable.amount }}</th>
+            <th>{{ i18n.t().deals.paymentsTable.method }}</th>
+            <th>{{ i18n.t().deals.paymentsTable.reference }}</th>
+            <th>{{ i18n.t().deals.paymentsTable.payer }}</th>
+            <th>{{ i18n.t().deals.paymentsTable.receipt }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of store.dealPayments(); track p.id) {
+            <tr>
+              <td class="font-mono">{{ p.payment_date | appDate }}</td>
+              <td><strong [class.text-success]="p.amount >= 0" [class.text-danger]="p.amount < 0">{{ p.amount | appCurrency }}</strong></td>
+              <td>
+                <span class="badge" [class.badge--zelle]="p.amount >= 0" [class.badge--urgent-repo]="p.amount < 0">
+                  {{ p.amount < 0 ? (i18n.currentLang() === 'es' ? 'RECHAZO ACH' : 'ACH RETURN') : p.payment_method }}
+                </span>
+              </td>
+              <td>{{ p.reference }}</td>
+              <td>{{ p.payer_name }}</td>
+              <td>
+                <div class="payment-actions">
+                  <button
+                    type="button"
+                    class="btn-secondary btn-sm"
+                    (click)="onOpenReceipt(p.id)"
+                  >
+                    🖨️ {{ i18n.t().deals.printReceipt }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-action-revert-pay btn-sm"
+                    (click)="onRevertPayment(p, deal)"
+                    [title]="i18n.t().deals.revertPaymentTooltip"
+                  >
+                    ↩ {{ i18n.t().deals.revertPaymentBtn }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+          @if (store.dealPayments().length === 0) {
+            <tr>
+              <td colspan="6" class="text-center text-muted" style="padding: 1.5rem;">
+                {{ i18n.t().deals.noPayments }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+@if (showReportModal()) {
+  <app-deal-report-modal
+    [deal]="deal"
+    [payments]="store.dealPayments()"
+    [schedule]="store.dealPupSchedule()"
+    (close)="onCloseReportModal()"
+  />
+}

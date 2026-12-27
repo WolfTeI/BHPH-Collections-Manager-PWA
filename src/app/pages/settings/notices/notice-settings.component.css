@@ -1,0 +1,212 @@
+/* Configuración de Notices — metodología BEM, 100% compatible con tema claro/oscuro vía variables --app-* */
+.notice-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.notice-settings__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1.25rem 1.5rem;
+}
+
+.notice-settings__header h2 {
+  margin: 0 0 6px 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.notice-settings__header p {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+}
+
+.notice-settings__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.notice-settings__alert {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--app-text-primary);
+  font-size: 0.85rem;
+}
+
+.notice-settings__grace,
+.notice-settings__placeholders,
+.notice-level {
+  padding: 1.25rem 1.5rem;
+}
+
+.notice-settings__title {
+  margin: 0 0 4px 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--app-text-primary);
+}
+
+.notice-settings__hint {
+  margin: 0 0 0.75rem 0;
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+}
+
+.notice-settings__grace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+}
+
+.notice-settings__placeholder-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.5rem 1rem;
+}
+
+.placeholder-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.placeholder-item__key {
+  font-size: 0.8rem;
+  color: var(--app-text-primary);
+}
+
+.placeholder-item__desc {
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+}
+
+.notice-level__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.notice-level__head .notice-settings__hint {
+  margin: 0 0 0 0.75rem;
+}
+
+.notice-level__body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.25rem;
+}
+
+.notice-level__editor,
+.notice-level__preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.notice-level__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.notice-level__warn {
+  font-size: 0.78rem;
+  color: var(--app-text-secondary);
+}
+
+.notice-level__preview-box {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  min-height: 200px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--app-text-primary);
+  background: var(--app-surface-secondary);
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+}
+
+.chip {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-secondary);
+  color: var(--app-text-secondary);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.chip:hover {
+  border-color: #6366f1;
+  color: var(--app-text-primary);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field--inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.field__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--app-text-secondary);
+}
+
+.field__input {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-secondary);
+  color: var(--app-text-primary);
+  font-size: 0.85rem;
+}
+
+.field__input:focus {
+  outline: none;
+  border-color: #6366f1;
+}
+
+.field__input--day {
+  width: 90px;
+  text-align: center;
+}
+
+.field__textarea {
+  min-height: 200px;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.notice-settings__loading {
+  padding: 1.5rem;
+  color: var(--app-text-muted);
+}

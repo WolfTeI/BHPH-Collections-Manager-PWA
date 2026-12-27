@@ -1,0 +1,51 @@
+<div class="deal-picker">
+  <button
+    type="button"
+    class="picker-trigger"
+    [class.picker-trigger--active]="isOpen()"
+    (click)="toggleDropdown()"
+    title="Buscar y asignar contrato"
+  >
+    <span class="picker-trigger__label">{{ placeholder() || i18n.t().modals.dealPicker.placeholder }}</span>
+    <span class="picker-trigger__arrow">▾</span>
+  </button>
+
+  @if (isOpen()) {
+    <div class="picker-dropdown card-panel">
+      <div class="picker-search">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          class="picker-search__input"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          [placeholder]="i18n.t().modals.dealPicker.searchPlaceholder"
+          autofocus
+        />
+        @if (searchQuery()) {
+          <button type="button" class="btn-clear" (click)="searchQuery.set('')" title="Borrar">✕</button>
+        }
+      </div>
+
+      <div class="picker-results">
+        @for (d of filteredDeals(); track d.deal_id) {
+          <button
+            type="button"
+            class="picker-item"
+            (click)="selectDeal(d.deal_id)"
+          >
+            <div class="picker-item__top">
+              <strong class="deal-tag">#{{ d.deal_id }}</strong>
+              <span class="buyer-name">{{ d.buyer_name }}</span>
+            </div>
+            <div class="vehicle-desc">{{ d.vehicle_desc }}</div>
+          </button>
+        } @empty {
+          <div class="no-results">
+            {{ i18n.t().modals.dealPicker.noResults }} "{{ searchQuery() }}"
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

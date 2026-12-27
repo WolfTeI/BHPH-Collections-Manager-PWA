@@ -1,0 +1,232 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+  <div class="modal-card">
+    <!-- Encabezado del Modal -->
+    <div class="modal-header">
+      <div class="modal-header__title">
+        <span class="header-icon">🏦</span>
+        <div>
+          <h3>{{ i18n.currentLang() === 'es' ? 'Reporte de Conciliación Bancaria Chase' : 'Chase Bank Reconciliation Report' }}</h3>
+          <p class="subtitle">
+            {{ i18n.currentLang() === 'es' ? 'Auditoría de depósitos, imputaciones a contratos y saldos sin asignar' : 'Audit of deposits, deal applications and unassigned funds' }}
+          </p>
+        </div>
+      </div>
+      <button class="close-btn" (click)="close.emit()" title="Cerrar modal">✕</button>
+    </div>
+
+    <!-- Cuerpo del Modal -->
+    <div class="modal-body">
+      <!-- 1. Alcance de Movimientos -->
+      <div class="form-section">
+        <label class="section-label">
+          {{ i18n.currentLang() === 'es' ? '1. Alcance de los Movimientos' : '1. Transaction Scope' }}
+        </label>
+        <div class="scope-options">
+          <label
+            class="scope-card"
+            [class.active]="exportScope() === 'selected'"
+            [class.disabled]="selectedTransactions.length === 0"
+          >
+            <input
+              type="radio"
+              name="scope"
+              value="selected"
+              [ngModel]="exportScope()"
+              (ngModelChange)="exportScope.set($event)"
+              [disabled]="selectedTransactions.length === 0"
+            />
+            <div class="scope-info">
+              <span class="scope-title">
+                {{ i18n.currentLang() === 'es' ? 'Solo Movimientos Seleccionados' : 'Selected Transactions Only' }}
+              </span>
+              <span class="scope-count badge-accent">
+                {{ selectedTransactions.length }} {{ i18n.currentLang() === 'es' ? 'marcados' : 'checked' }}
+              </span>
+            </div>
+          </label>
+
+          <label
+            class="scope-card"
+            [class.active]="exportScope() === 'all'"
+          >
+            <input
+              type="radio"
+              name="scope"
+              value="all"
+              [ngModel]="exportScope()"
+              (ngModelChange)="exportScope.set($event)"
+            />
+            <div class="scope-info">
+              <span class="scope-title">
+                {{ i18n.currentLang() === 'es' ? 'Todos los Movimientos de la Vista' : 'All Transactions in View' }}
+              </span>
+              <span class="scope-count badge-muted">
+                {{ allTransactions.length }} {{ i18n.currentLang() === 'es' ? 'filtrados' : 'filtered' }}
+              </span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- 2. Formato de Exportación -->
+      <div class="form-section">
+        <label class="section-label">
+          {{ i18n.currentLang() === 'es' ? '2. Formato de Descarga' : '2. Export Format' }}
+        </label>
+        <div class="format-cards">
+          <div
+            class="format-card"
+            [class.active]="exportFormat() === 'pdf'"
+            (click)="exportFormat.set('pdf')"
+          >
+            <span class="format-icon">📄</span>
+            <div class="format-text">
+              <strong>PDF Oficial de Conciliación</strong>
+              <small>{{ i18n.currentLang() === 'es' ? 'Formato apaisado con membrete, KPIs bancarios y detalle' : 'Landscape PDF with branding & bank KPIs' }}</small>
+            </div>
+          </div>
+
+          <div
+            class="format-card"
+            [class.active]="exportFormat() === 'csv'"
+            (click)="exportFormat.set('csv')"
+          >
+            <span class="format-icon">📈</span>
+            <div class="format-text">
+              <strong>Planilla CSV / Excel</strong>
+              <small>{{ i18n.currentLang() === 'es' ? 'Datos tabulados con UTF-8 para cruces contables' : 'Structured spreadsheet ready for Excel audit' }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Selector de Columnas a Incluir -->
+      <div class="form-section">
+        <div class="section-header-flex">
+          <label class="section-label">
+            {{ i18n.currentLang() === 'es' ? '3. Información a Incluir (Columnas)' : '3. Columns to Include' }}
+            <span class="count-tag">{{ selectedColumnKeys().size }} / {{ availableColumns.length }}</span>
+          </label>
+          <div class="column-quick-actions">
+            <button type="button" class="btn-link" (click)="selectAllColumns()">
+              {{ i18n.currentLang() === 'es' ? 'Todas' : 'All' }}
+            </button>
+            <button type="button" class="btn-link" (click)="setDefaultColumns()">
+              {{ i18n.currentLang() === 'es' ? 'Predeterminadas' : 'Defaults' }}
+            </button>
+            <button type="button" class="btn-link" (click)="clearAllColumns()">
+              {{ i18n.currentLang() === 'es' ? 'Mínimas' : 'Minimal' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="columns-grid">
+          @for (col of availableColumns; track col.key) {
+            <label
+              class="column-chip"
+              [class.checked]="selectedColumnKeys().has(col.key)"
+            >
+              <input
+                type="checkbox"
+                [checked]="selectedColumnKeys().has(col.key)"
+                (change)="toggleColumn(col.key)"
+              />
+              <span class="chip-label">
+                {{ i18n.currentLang() === 'es' ? col.headerEs : col.headerEn }}
+              </span>
+            </label>
+          }
+        </div>
+      </div>
+
+      <!-- 4. Filtros adicionales y Título -->
+      <div class="form-section">
+        <label class="section-label">
+          {{ i18n.currentLang() === 'es' ? '4. Opciones y Título Personalizado' : '4. Report Options' }}
+        </label>
+        <div class="options-box">
+          <div class="form-group">
+            <label class="input-sublabel">{{ i18n.currentLang() === 'es' ? 'Título del Informe:' : 'Report Title:' }}</label>
+            <input
+              type="text"
+              class="form-control"
+              [ngModel]="customTitle()"
+              (ngModelChange)="customTitle.set($event)"
+              placeholder="Ej: Reporte de Conciliación Bancaria Chase"
+            />
+          </div>
+
+          <div class="filter-checkbox-row">
+            <label class="custom-checkbox-label">
+              <input
+                type="checkbox"
+                [ngModel]="filterOnlyUnmatched()"
+                (ngModelChange)="filterOnlyUnmatched.set($event)"
+              />
+              <span>
+                {{ i18n.currentLang() === 'es' ? 'Filtrar exclusivamente depósitos huérfanos / sin asignar (Unmatched)' : 'Filter only unassigned deposits' }}
+              </span>
+            </label>
+          </div>
+
+          <div class="form-group" style="margin-top: 0.5rem;">
+            <label class="input-sublabel">{{ i18n.currentLang() === 'es' ? 'Notas / Observaciones de auditoría (opcional):' : 'Auditor notes (optional):' }}</label>
+            <textarea
+              class="form-control textarea"
+              rows="2"
+              [ngModel]="customNotes()"
+              (ngModelChange)="customNotes.set($event)"
+              [placeholder]="i18n.currentLang() === 'es' ? 'Ej: Corte bancario mensual conciliado con depósitos Chase...' : 'Notes...'"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Resumen Financiero Previo a la Generación -->
+      <div class="summary-panel">
+        <div class="summary-kpi">
+          <span class="kpi-label">{{ i18n.currentLang() === 'es' ? 'Movimientos' : 'Transactions' }}</span>
+          <span class="kpi-val" appFitValue [title]="summaryCount()">{{ summaryCount() }}</span>
+        </div>
+        <div class="summary-kpi">
+          <span class="kpi-label">{{ i18n.currentLang() === 'es' ? 'Total Depositado' : 'Total Deposits' }}</span>
+          <span class="kpi-val primary" appFitValue [title]="summaryTotalAmount() | appCurrency">{{ summaryTotalAmount() | appCurrency }}</span>
+        </div>
+        <div class="summary-kpi">
+          <span class="kpi-label">{{ i18n.currentLang() === 'es' ? 'Total Conciliado' : 'Total Applied' }}</span>
+          <span class="kpi-val success" appFitValue [title]="summaryAppliedAmount() | appCurrency">{{ summaryAppliedAmount() | appCurrency }}</span>
+        </div>
+        <div class="summary-kpi">
+          <span class="kpi-label">{{ i18n.currentLang() === 'es' ? 'Sin Asignar' : 'Unassigned' }}</span>
+          <span class="kpi-val warning" appFitValue [title]="summaryUnmatchedAmount() | appCurrency">{{ summaryUnmatchedAmount() | appCurrency }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie del Modal con Acciones -->
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="close.emit()"
+        [disabled]="isGenerating()"
+      >
+        {{ i18n.currentLang() === 'es' ? 'Cancelar' : 'Cancel' }}
+      </button>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="onGenerate()"
+        [disabled]="isGenerating() || summaryCount() === 0"
+      >
+        @if (isGenerating()) {
+          <span class="spinner"></span>
+          {{ i18n.currentLang() === 'es' ? 'Compilando informe...' : 'Generating...' }}
+        } @else {
+          <span>{{ exportFormat() === 'pdf' ? '📥 Descargar PDF' : '📊 Descargar Planilla CSV' }}</span>
+        }
+      </button>
+    </div>
+  </div>
+</div>
