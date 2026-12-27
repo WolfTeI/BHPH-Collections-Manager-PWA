@@ -117,18 +117,11 @@ export class HeaderComponent {
       return;
     }
 
-    this.isSecuritySubmitting.set(true);
-    try {
-      const res = await this.auth.setupAuth(user, pass);
-      if (res.success) {
-        this.toast.success(res.message, 'Seguridad Activada');
-        this.closeSecurityModal();
-      } else {
-        this.toast.error(res.message, 'Error de Configuración');
-      }
-    } finally {
-      this.isSecuritySubmitting.set(false);
-    }
+    this.toast.info(
+      'En BHPH v2.0 la autenticación siempre está activa y se gestiona desde el servidor.',
+      'Seguridad Cloud'
+    );
+    this.closeSecurityModal();
   }
 
   public async onChangeCredentials(): Promise<void> {
@@ -145,8 +138,8 @@ export class HeaderComponent {
       this.toast.error('El nombre de usuario no puede estar vacío.');
       return;
     }
-    if (newPass.length < 4) {
-      this.toast.error('La nueva contraseña debe tener al menos 4 caracteres.');
+    if (newPass.length < 8) {
+      this.toast.error('La nueva contraseña debe tener al menos 8 caracteres.');
       return;
     }
     if (newPass !== confirm) {
@@ -156,12 +149,12 @@ export class HeaderComponent {
 
     this.isSecuritySubmitting.set(true);
     try {
-      const res = await this.auth.changeCredentials(currentPass, newUser, newPass);
+      const res = await this.auth.changeOwnPassword(currentPass, newPass);
       if (res.success) {
-        this.toast.success(res.message, 'Credenciales Actualizadas');
+        this.toast.success('Contraseña actualizada correctamente.', 'Credenciales Actualizadas');
         this.closeSecurityModal();
       } else {
-        this.toast.error(res.message, 'Error');
+        this.toast.error(res.message || 'No se pudo actualizar la contraseña.', 'Error');
       }
     } finally {
       this.isSecuritySubmitting.set(false);
@@ -175,18 +168,11 @@ export class HeaderComponent {
       return;
     }
 
-    this.isSecuritySubmitting.set(true);
-    try {
-      const res = await this.auth.disableAuth(currentPass);
-      if (res.success) {
-        this.toast.success(res.message, 'Seguridad Desactivada');
-        this.closeSecurityModal();
-      } else {
-        this.toast.error(res.message, 'Error al Desactivar');
-      }
-    } finally {
-      this.isSecuritySubmitting.set(false);
-    }
+    this.toast.info(
+      'En BHPH v2.0 la autenticación cloud no puede deshabilitarse por seguridad.',
+      'Seguridad Cloud'
+    );
+    this.closeSecurityModal();
   }
 
   public onToggleTheme(): void {

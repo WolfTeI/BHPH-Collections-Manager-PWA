@@ -71,7 +71,7 @@
         </select>
       </div>
 
-      @if (newRole() === 'admin') {
+      @if (newRole() === "admin") {
         <label class="tech-check">
           <input
             type="checkbox"
@@ -84,7 +84,7 @@
       }
 
       <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
-        {{ isSubmitting() ? 'Creando...' : 'Crear usuario' }}
+        {{ isSubmitting() ? "Creando..." : "Crear usuario" }}
       </button>
     </form>
   </div>
@@ -106,7 +106,9 @@
                   <span class="badge badge--tech">Técnico</span>
                 }
                 @if (u.must_change_password) {
-                  <span class="badge badge--warn">Cambio de clave pendiente</span>
+                  <span class="badge badge--warn"
+                    >Cambio de clave pendiente</span
+                  >
                 }
                 @if (!u.is_active) {
                   <span class="badge badge--off">Inactivo</span>
@@ -114,14 +116,20 @@
               </div>
             </div>
             <div class="user-actions">
-              @if (u.role === 'admin' && u.id !== authService.currentUser()?.id) {
+              @if (
+                u.role === "admin" && u.id !== authService.currentUser()?.id
+              ) {
                 <button type="button" class="btn-chip" (click)="toggleTech(u)">
-                  {{ u.is_tech ? 'Quitar Técnico' : 'Hacer Técnico' }}
+                  {{ u.is_tech ? "Quitar Técnico" : "Hacer Técnico" }}
                 </button>
               }
               @if (u.id !== authService.currentUser()?.id) {
-                <button type="button" class="btn-chip" (click)="toggleActive(u)">
-                  {{ u.is_active ? 'Desactivar' : 'Activar' }}
+                <button
+                  type="button"
+                  class="btn-chip"
+                  (click)="toggleActive(u)"
+                >
+                  {{ u.is_active ? "Desactivar" : "Activar" }}
                 </button>
               }
             </div>
