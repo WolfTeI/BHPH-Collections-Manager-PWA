@@ -4,8 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 
 /**
- * Pantalla de inicio de sesión y autenticación de la aplicación (OWASP A07).
- * Se presenta al inicio cuando el control de acceso ha sido habilitado por el administrador.
+ * Pantalla de inicio de sesión cloud (JWT + RBAC) de la PWA (OWASP A07).
+ * Autentica contra `Server Gatos Garage` (`/api/v1/auth/login`).
  */
 @Component({
   selector: 'app-login',
@@ -17,6 +17,7 @@ import { AuthService } from '../../core/services/auth.service';
 export class LoginComponent {
   public authService = inject(AuthService);
 
+  public username = signal<string>('');
   public password = signal<string>('');
   public showPassword = signal<boolean>(false);
   public errorMessage = signal<string>('');
@@ -27,9 +28,11 @@ export class LoginComponent {
   }
 
   public async onSubmit(): Promise<void> {
-    const pass = this.password().trim();
-    if (!pass) {
-      this.errorMessage.set('Por favor, ingresá tu contraseña.');
+    const user = this.username().trim();
+    const pass = this.password();
+
+    if (!user || !pass) {
+      this.errorMessage.set('Por favor, ingresá tu usuario y contraseña.');
       return;
     }
 
@@ -37,14 +40,14 @@ export class LoginComponent {
     this.errorMessage.set('');
 
     try {
-      const res = await this.authService.login(pass);
+      const res = await this.authService.login(user, pass);
       if (!res.success) {
-        this.errorMessage.set(res.message || 'Contraseña incorrecta.');
+        this.errorMessage.set(res.message || 'Usuario o contraseña incorrectos.');
       } else {
         this.password.set('');
       }
-    } catch (err: any) {
-      this.errorMessage.set(err?.message || 'Error al verificar credenciales.');
+    } catch {
+      this.errorMessage.set('Error al verificar credenciales.');
     } finally {
       this.isSubmitting.set(false);
     }

@@ -1,5 +1,10 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/guards/auth.guard';
+import {
+  authGuard,
+  guestGuard,
+  requireSessionGuard,
+  techAdminGuard,
+} from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -15,6 +20,22 @@ export const routes: Routes = [
       ),
     canActivate: [guestGuard],
     title: 'Iniciar Sesión - BHPH Manager',
+  },
+  {
+    path: 'change-password',
+    loadComponent: () =>
+      import('./pages/change-password/change-password.component').then(
+        (m) => m.ChangePasswordComponent
+      ),
+    canActivate: [requireSessionGuard],
+    title: 'Cambiar Contraseña - BHPH Manager',
+  },
+  {
+    path: 'users',
+    loadComponent: () =>
+      import('./pages/users/users.component').then((m) => m.UsersComponent),
+    canActivate: [techAdminGuard],
+    title: 'Usuarios - BHPH Manager',
   },
   {
     path: 'dashboard',

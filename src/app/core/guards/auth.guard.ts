@@ -4,19 +4,62 @@ import { AuthService } from '../services/auth.service';
 
 /**
  * Guard de autenticación funcional (OWASP A01 & A07).
- * Valida de forma síncrona/reactiva que el usuario tenga acceso concedido antes de activar cualquier ruta protegida.
+ * Redirige a `/login` si no hay sesión y fuerza `/change-password` si el usuario
+ * debe actualizar su contraseña en el primer inicio de sesión.
  */
 export const authGuard: CanActivateFn = async (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  // Asegurar que el estado inicial de SQLite se haya resuelto
   await auth.ensureInitialized();
 
-  if (auth.isAuthEnabled() && !auth.isAuthenticated()) {
+  if (!auth.isAuthenticated()) {
     return router.createUrlTree(['/login'], {
       queryParams: { returnUrl: state.url !== '/login' ? state.url : '/dashboard' },
     });
+  }
+
+  if (auth.mustChangePassword()) {
+    return router.createUrlTree(['/change-password']);
+  }
+
+  return true;
+};
+
+/**
+ * Guard para la pantalla obligatoria de cambio de contraseña.
+ * Solo permite acceder a usuarios con sesión activa.
+ */
+export const requireSessionGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  await auth.ensureInitialized();
+
+  if (!auth.isAuthenticated()) {
+    return router.createUrlTree(['/login']);
+  }
+
+  return true;
+};
+
+/**
+ * Guard exclusivo para el panel de gestión de usuarios (`admin` + `is_tech`).
+ */
+export const techAdminGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  await auth.ensureInitialized();
+
+  if (!auth.isAuthenticated()) {
+    return router.createUrlTree(['/login']);
+  }
+  if (auth.mustChangePassword()) {
+    return router.createUrlTree(['/change-password']);
+  }
+  if (!auth.isTechAdmin()) {
+    return router.createUrlTree(['/dashboard']);
   }
 
   return true;
@@ -24,7 +67,6 @@ export const authGuard: CanActivateFn = async (_route, state) => {
 
 /**
  * Guard de invitados para la pantalla de Login.
- * Si la autenticación no está habilitada o el usuario ya inició sesión, redirige directamente al Dashboard.
  */
 export const guestGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
@@ -32,8 +74,10 @@ export const guestGuard: CanActivateFn = async () => {
 
   await auth.ensureInitialized();
 
-  if (!auth.isAuthEnabled() || auth.isAuthenticated()) {
-    return router.createUrlTree(['/dashboard']);
+  if (auth.isAuthenticated()) {
+    return router.createUrlTree([
+      auth.mustChangePassword() ? '/change-password' : '/dashboard',
+    ]);
   }
 
   return true;

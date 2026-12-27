@@ -1,0 +1,133 @@
+<section class="users-page">
+  <header class="users-header">
+    <div>
+      <h1>👥 Gestión de Usuarios</h1>
+      <p>Panel exclusivo para Administrador Técnico • WolfTeI</p>
+    </div>
+  </header>
+
+  @if (feedback()) {
+    <div
+      class="users-feedback"
+      [class.users-feedback--ok]="feedback()?.type === 'ok'"
+      [class.users-feedback--error]="feedback()?.type === 'error'"
+      role="status"
+    >
+      {{ feedback()?.text }}
+    </div>
+  }
+
+  <div class="users-card">
+    <h2>Nuevo usuario</h2>
+    <form (ngSubmit)="createUser()" class="users-form" novalidate>
+      <div class="field">
+        <label for="new-username">Usuario</label>
+        <input
+          id="new-username"
+          name="username"
+          type="text"
+          [ngModel]="newUsername()"
+          (ngModelChange)="newUsername.set($event)"
+          placeholder="ej: operadora1"
+          autocapitalize="none"
+        />
+      </div>
+
+      <div class="field">
+        <label for="new-fullname">Nombre completo</label>
+        <input
+          id="new-fullname"
+          name="fullName"
+          type="text"
+          [ngModel]="newFullName()"
+          (ngModelChange)="newFullName.set($event)"
+          placeholder="Nombre y apellido"
+        />
+      </div>
+
+      <div class="field">
+        <label for="new-password">Contraseña temporal</label>
+        <input
+          id="new-password"
+          name="password"
+          type="password"
+          [ngModel]="newPassword()"
+          (ngModelChange)="newPassword.set($event)"
+          placeholder="Mínimo 8 caracteres"
+        />
+      </div>
+
+      <div class="field">
+        <label for="new-role">Rol</label>
+        <select
+          id="new-role"
+          name="role"
+          [ngModel]="newRole()"
+          (ngModelChange)="newRole.set($event)"
+        >
+          <option value="operator">Operador (lectura y escritura)</option>
+          <option value="accountant">Contable (solo lectura)</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+
+      @if (newRole() === 'admin') {
+        <label class="tech-check">
+          <input
+            type="checkbox"
+            name="isTech"
+            [ngModel]="newIsTech()"
+            (ngModelChange)="newIsTech.set($event)"
+          />
+          <span>Permiso Técnico (puede crear y editar usuarios)</span>
+        </label>
+      }
+
+      <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Creando...' : 'Crear usuario' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="users-card">
+    <h2>Usuarios registrados ({{ users().length }})</h2>
+    @if (isLoading()) {
+      <p class="muted">Cargando usuarios...</p>
+    } @else {
+      <div class="users-list">
+        @for (u of users(); track u.id) {
+          <article class="user-row" [class.user-row--inactive]="!u.is_active">
+            <div class="user-meta">
+              <strong>{{ u.full_name }}</strong>
+              <span class="muted">&#64;{{ u.username }}</span>
+              <div class="badges">
+                <span class="badge">{{ u.role }}</span>
+                @if (u.is_tech) {
+                  <span class="badge badge--tech">Técnico</span>
+                }
+                @if (u.must_change_password) {
+                  <span class="badge badge--warn">Cambio de clave pendiente</span>
+                }
+                @if (!u.is_active) {
+                  <span class="badge badge--off">Inactivo</span>
+                }
+              </div>
+            </div>
+            <div class="user-actions">
+              @if (u.role === 'admin' && u.id !== authService.currentUser()?.id) {
+                <button type="button" class="btn-chip" (click)="toggleTech(u)">
+                  {{ u.is_tech ? 'Quitar Técnico' : 'Hacer Técnico' }}
+                </button>
+              }
+              @if (u.id !== authService.currentUser()?.id) {
+                <button type="button" class="btn-chip" (click)="toggleActive(u)">
+                  {{ u.is_active ? 'Desactivar' : 'Activar' }}
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>
