@@ -881,3 +881,37 @@ body.dark-theme .kpi-card__note {
     color: #333;
   }
 }
+
+/* ============================================================================
+   Ajustes Mobile-First para Finanzas & Ganancias (sin scroll horizontal)
+   ============================================================================ */
+@media (max-width: 768px) {
+  .analytics-container {
+    padding: 0.75rem;
+    gap: 1rem;
+  }
+
+  .analytics-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .analytics-header__title {
+    font-size: 1.35rem;
+  }
+
+  .analytics-header__actions {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .month-selector {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
