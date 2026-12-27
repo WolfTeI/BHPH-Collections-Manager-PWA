@@ -16,14 +16,15 @@
   <div class="app-header__actions">
     <!-- Acceso a Gestión de Usuarios (solo Admin + Técnico) -->
     @if (auth.isTechAdmin()) {
-      <a
-        routerLink="/users"
+      <button
+        type="button"
         class="btn-quick-lock"
+        (click)="onOpenUsers()"
         title="Gestión de usuarios (Admin Técnico)"
       >
         <span class="quick-lock-icon">👥</span>
         <span class="quick-lock-tag">Usuarios</span>
-      </a>
+      </button>
     }
 
     <!-- Botón de Bloqueo Rápido de Sesión (si el login está activado) -->

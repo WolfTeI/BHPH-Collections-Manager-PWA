@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ThemeService } from '../../core/services/theme.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { DealStoreService } from '../../core/services/deal-store.service';
@@ -28,6 +29,12 @@ export class HeaderComponent {
   public auth = inject(AuthService);
   public toast = inject(ToastService);
   public bridge = inject(TauriBridgeService);
+  private readonly router = inject(Router);
+
+  /** Navega al panel de gestión de usuarios (exclusivo Admin + Técnico). */
+  public onOpenUsers(): void {
+    void this.router.navigate(['/users']);
+  }
 
   /** Control del Centro de Ajustes Integral */
   public isSettingsModalOpen = signal<boolean>(false);
