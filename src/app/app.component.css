@@ -46,6 +46,8 @@
   text-decoration: none;
   min-height: 48px;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
   transition: all 0.15s ease;
   overflow: hidden;
   text-overflow: ellipsis;
