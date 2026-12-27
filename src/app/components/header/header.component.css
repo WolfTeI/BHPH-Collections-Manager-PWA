@@ -1111,6 +1111,11 @@ body.dark-theme .warning-highlight {
   position: relative;
 }
 
+.app-header {
+  position: relative;
+  z-index: 460;
+}
+
 .header-menu-backdrop {
   position: fixed;
   inset: 0;
