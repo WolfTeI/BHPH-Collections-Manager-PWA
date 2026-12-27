@@ -1103,3 +1103,123 @@ body.dark-theme .warning-title {
 body.dark-theme .warning-highlight {
   color: #f87171;
 }
+
+/* ============================================================================
+   Menú desplegable compacto del header (Mobile-First, sin scroll horizontal)
+   ============================================================================ */
+.header-menu-wrapper {
+  position: relative;
+}
+
+.header-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 440;
+}
+
+.header-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 450;
+  min-width: 220px;
+  padding: 0.5rem;
+  border-radius: 14px;
+  background: var(--app-card-bg, #ffffff);
+  border: 1px solid var(--app-border, #e2e8f0);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.header-menu-user {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.88rem;
+  color: var(--app-text-secondary, #64748b);
+  border-bottom: 1px solid var(--app-border, #e2e8f0);
+  margin-bottom: 0.2rem;
+}
+
+.header-menu-section {
+  padding: 0.35rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.header-menu-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--app-text-secondary, #64748b);
+}
+
+.header-menu-lang {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+}
+
+.header-menu-lang-btn {
+  padding: 0.45rem;
+  border-radius: 8px;
+  border: 1px solid var(--app-border, #e2e8f0);
+  background: transparent;
+  color: var(--app-text-primary, #0f172a);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.header-menu-lang-btn--active {
+  background: rgba(79, 70, 229, 0.14);
+  border-color: #4f46e5;
+  color: #4f46e5;
+}
+
+.header-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.65rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--app-text-primary, #0f172a);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.header-menu-item:hover {
+  background: var(--app-surface-secondary, #f1f5f9);
+}
+
+.header-menu-item--danger {
+  color: #dc2626;
+}
+
+.header-menu-divider {
+  height: 1px;
+  background: var(--app-border, #e2e8f0);
+  margin: 0.25rem 0;
+}
+
+@media (max-width: 768px) {
+  .app-header {
+    padding: 0.6rem 0.85rem;
+  }
+  .app-header__subtitle,
+  .official-license-badge {
+    display: none;
+  }
+  .app-header__title {
+    font-size: 0.98rem;
+  }
+}

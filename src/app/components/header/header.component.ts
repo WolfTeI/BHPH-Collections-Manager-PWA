@@ -31,8 +31,20 @@ export class HeaderComponent {
   public bridge = inject(TauriBridgeService);
   private readonly router = inject(Router);
 
+  /** Control del menú desplegable compacto del header */
+  public isHeaderMenuOpen = signal<boolean>(false);
+
+  public toggleHeaderMenu(): void {
+    this.isHeaderMenuOpen.update((v) => !v);
+  }
+
+  public closeHeaderMenu(): void {
+    this.isHeaderMenuOpen.set(false);
+  }
+
   /** Navega al panel de gestión de usuarios (exclusivo Admin + Técnico). */
   public onOpenUsers(): void {
+    this.closeHeaderMenu();
     void this.router.navigate(['/users']);
   }
 

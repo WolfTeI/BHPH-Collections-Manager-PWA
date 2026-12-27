@@ -14,65 +14,84 @@
   </div>
 
   <div class="app-header__actions">
-    <!-- Acceso a Gestión de Usuarios (solo Admin + Técnico) -->
-    @if (auth.isTechAdmin()) {
+    <div class="header-menu-wrapper">
       <button
         type="button"
-        class="btn-quick-lock"
-        (click)="onOpenUsers()"
-        title="Gestión de usuarios (Admin Técnico)"
+        class="app-header__gear-btn"
+        [class.app-header__gear-btn--active]="isHeaderMenuOpen()"
+        (click)="toggleHeaderMenu()"
+        aria-label="Abrir menú"
+        title="Menú"
       >
-        <span class="quick-lock-icon">👥</span>
-        <span class="quick-lock-tag">Usuarios</span>
+        <span class="gear-icon">{{ isHeaderMenuOpen() ? '✕' : '☰' }}</span>
       </button>
-    }
 
-    <!-- Botón de Bloqueo Rápido de Sesión (si el login está activado) -->
-    @if (auth.isAuthEnabled()) {
-      <button
-        type="button"
-        class="btn-quick-lock"
-        (click)="onLockApp()"
-        title="Bloquear sesión de la aplicación"
-      >
-        <span class="quick-lock-icon">🔒</span>
-        <span class="quick-lock-user">{{ auth.currentUsername() || 'admin' }}</span>
-        <span class="quick-lock-tag">Bloquear</span>
-      </button>
-    }
+      @if (isHeaderMenuOpen()) {
+        <div class="header-menu-backdrop" (click)="closeHeaderMenu()"></div>
+        <div class="header-dropdown-menu" role="menu">
+          @if (auth.isAuthEnabled()) {
+            <div class="header-menu-user">
+              <span>👤</span>
+              <strong>{{ auth.currentUsername() || 'admin' }}</strong>
+            </div>
+          }
 
-    <!-- Selector de Idioma Segmentado -->
-    <div class="lang-switch">
-      <button
-        type="button"
-        class="lang-switch__btn"
-        [class.lang-switch__btn--active]="i18n.currentLang() === 'es'"
-        (click)="i18n.setLanguage('es')"
-        title="Español (Argentina: DD/MM/AAAA, 1.250,00)"
-      >
-        🇦🇷 Español
-      </button>
-      <button
-        type="button"
-        class="lang-switch__btn"
-        [class.lang-switch__btn--active]="i18n.currentLang() === 'en'"
-        (click)="i18n.setLanguage('en')"
-        title="English (US: MM/DD/YYYY, 1,250.00)"
-      >
-        🇺🇸 English
-      </button>
+          <div class="header-menu-section">
+            <span class="header-menu-label">Idioma</span>
+            <div class="header-menu-lang">
+              <button
+                type="button"
+                class="header-menu-lang-btn"
+                [class.header-menu-lang-btn--active]="i18n.currentLang() === 'es'"
+                (click)="i18n.setLanguage('es'); closeHeaderMenu()"
+              >
+                🇦🇷 ES
+              </button>
+              <button
+                type="button"
+                class="header-menu-lang-btn"
+                [class.header-menu-lang-btn--active]="i18n.currentLang() === 'en'"
+                (click)="i18n.setLanguage('en'); closeHeaderMenu()"
+              >
+                🇺🇸 EN
+              </button>
+            </div>
+          </div>
+
+          @if (auth.isTechAdmin()) {
+            <button
+              type="button"
+              class="header-menu-item"
+              (click)="onOpenUsers()"
+            >
+              <span>👥</span>
+              <span>Usuarios</span>
+            </button>
+          }
+
+          <button
+            type="button"
+            class="header-menu-item"
+            (click)="closeHeaderMenu(); openSettingsModal()"
+          >
+            <span>⚙️</span>
+            <span>{{ i18n.currentLang() === 'es' ? 'Configuración' : 'Settings' }}</span>
+          </button>
+
+          @if (auth.isAuthEnabled()) {
+            <div class="header-menu-divider"></div>
+            <button
+              type="button"
+              class="header-menu-item header-menu-item--danger"
+              (click)="closeHeaderMenu(); onLockApp()"
+            >
+              <span>🚪</span>
+              <span>{{ i18n.currentLang() === 'es' ? 'Cerrar sesión' : 'Sign out' }}</span>
+            </button>
+          }
+        </div>
+      }
     </div>
-
-    <!-- Botón de Configuración del Sistema (Trigger directo al diálogo) -->
-    <button
-      type="button"
-      class="app-header__gear-btn"
-      [class.app-header__gear-btn--active]="isSettingsModalOpen()"
-      (click)="openSettingsModal()"
-      [title]="i18n.currentLang() === 'es' ? 'Configuración del sistema' : 'System settings'"
-    >
-      <span class="gear-icon">⚙️</span>
-    </button>
   </div>
 </header>
 
