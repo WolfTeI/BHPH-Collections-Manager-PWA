@@ -3,45 +3,57 @@
     <!-- Header con selector de idioma y tema -->
     <app-header class="no-print"></app-header>
 
-    <!-- Barra de navegación semántica mediante Angular Router -->
-    <nav class="app-nav no-print">
+    <!-- Barra de navegación: Bottom Tab Bar nativa en móvil / barra horizontal en web -->
+    <nav class="app-nav no-print" aria-label="Navegación principal">
       <a
         routerLink="/dashboard"
         routerLinkActive="app-nav__tab--active"
         class="app-nav__tab"
       >
-        📊 {{ i18n.t().nav.dashboard }}
+        <span class="app-nav__icon">📊</span>
+        <span class="app-nav__label app-nav__label--short">Inicio</span>
+        <span class="app-nav__label app-nav__label--full">{{ i18n.t().nav.dashboard }}</span>
       </a>
       <a
         routerLink="/analytics"
         routerLinkActive="app-nav__tab--active"
         class="app-nav__tab"
       >
-        📈 {{ i18n.t().nav.analytics }}
+        <span class="app-nav__icon">📈</span>
+        <span class="app-nav__label app-nav__label--short">Finanzas</span>
+        <span class="app-nav__label app-nav__label--full">{{ i18n.t().nav.analytics }}</span>
       </a>
       <a
         routerLink="/reconciliation"
         routerLinkActive="app-nav__tab--active"
         class="app-nav__tab"
       >
-        🏦 {{ i18n.t().nav.chase }}
-        @if (store.bankTransactions().length > 0) {
-          <span class="tab-badge">{{ store.bankTransactions().length }}</span>
-        }
+        <span class="app-nav__icon">
+          🏦
+          @if (store.bankTransactions().length > 0) {
+            <span class="tab-badge tab-badge--float">{{ store.bankTransactions().length }}</span>
+          }
+        </span>
+        <span class="app-nav__label app-nav__label--short">Chase</span>
+        <span class="app-nav__label app-nav__label--full">{{ i18n.t().nav.chase }}</span>
       </a>
       <a
         routerLink="/deals"
         routerLinkActive="app-nav__tab--active"
         class="app-nav__tab"
       >
-        🚗 {{ i18n.t().nav.deals }}
+        <span class="app-nav__icon">🚗</span>
+        <span class="app-nav__label app-nav__label--short">Cuentas</span>
+        <span class="app-nav__label app-nav__label--full">{{ i18n.t().nav.deals }}</span>
       </a>
       <a
         routerLink="/reminders"
         routerLinkActive="app-nav__tab--active"
         class="app-nav__tab"
       >
-        💬 {{ i18n.t().nav.reminders }}
+        <span class="app-nav__icon">💬</span>
+        <span class="app-nav__label app-nav__label--short">Avisos</span>
+        <span class="app-nav__label app-nav__label--full">{{ i18n.t().nav.reminders }}</span>
       </a>
     </nav>
   }

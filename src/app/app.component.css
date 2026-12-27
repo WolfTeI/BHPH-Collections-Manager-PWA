@@ -207,3 +207,66 @@ body.dark-theme .app-nav__tab--active {
   gap: 10px;
   margin-top: 1.25rem;
 }
+
+/* ============================================================================
+   Bottom Tab Bar nativa (icono arriba + etiqueta corta abajo en móvil)
+   ============================================================================ */
+.app-nav__icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.app-nav__label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-nav__label--short {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.01em;
+}
+
+.app-nav__label--full {
+  display: none;
+}
+
+.tab-badge--float {
+  position: absolute;
+  top: -5px;
+  right: -10px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 900px) {
+  .app-nav__icon {
+    font-size: 1rem;
+  }
+
+  .app-nav__label--short {
+    display: none;
+  }
+
+  .app-nav__label--full {
+    display: inline;
+    font-size: 0.9rem;
+  }
+
+  .tab-badge--float {
+    position: static;
+    margin-left: 4px;
+  }
+}
