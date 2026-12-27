@@ -44,14 +44,7 @@ export class ReconciliationComponent implements OnInit, OnDestroy {
   private unlistenTauriDrop?: () => void;
 
   public async ngOnInit(): Promise<void> {
-    // En Tauri v2, el drag-and-drop nativo de archivos desde el Explorador de Windows
-    // se despacha vía getCurrentWebview().onDragDropEvent en lugar del evento DOM 'drop'.
     // PWA Web: utiliza eventos estándar HTML5 (dragover / drop)
-        });
-      } catch (err) {
-        console.warn('[Reconciliation] No se pudo suscribir a onDragDropEvent de Tauri:', err);
-      }
-    }
   }
 
   public ngOnDestroy(): void {
